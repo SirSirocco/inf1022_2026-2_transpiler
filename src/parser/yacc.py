@@ -16,6 +16,10 @@
 # aritmetica ::= aritmetica * aritmetica
 # aritmetica ::= aritmetica / aritmetica
 
+import sys
+sys.path.insert(0, "../runtime")
+
+from runtime import servicos as serv
 
 
 import ply.yacc as yacc
@@ -151,6 +155,43 @@ def p_artm_unary_minus(p):
     'aritmetica : MINUS aritmetica'
     p[0] =  (-1) * p[2]
 
+# External services
+def p_servico(p):
+    'comando : SERVICO ID LPAREN RPAREN'
+    func = getattr(serv, p[2])
+    func()
+
+def p_servico_retorno(p):
+    'comando : SERVICO ID LPAREN RPAREN RETURN ID'
+    func = getattr(serv, p[2])
+    variables[p[6]] = func()
+
+def p_servico_argumentos(p):
+    'comando : SERVICO ID LPAREN argumentos RPAREN'
+    func = getattr(serv, p[2])
+    args = []
+    unpack_list(p[4], args)
+    func(*args)
+
+def p_servico_argumentos_retorno(p):
+    'comando : SERVICO ID LPAREN argumentos RPAREN RETURN ID'
+    func = getattr(serv, p[2])
+    args = []
+    unpack_list(p[4], args)
+    variables[p[7]] = func(*args)
+
+def p_argumentos_argumentos(p):
+    'argumentos : argumento COMMA argumentos'
+    p[0] = [p[1], p[3]]
+
+def p_argumentos_argumento(p):
+    'argumentos : argumento'
+    p[0] = p[1]
+
+def p_argumento_expr(p):
+    'argumento : expr'
+    p[0] = p[1]
+
 # Error rule for syntax errors
 def p_error(p):
     if p is None:
@@ -164,6 +205,24 @@ def p_error(p):
 
     expected = list(parser.action[state].keys())
     print(f"Expected one of: {expected}")
+
+#Utilitarians
+def unpack_list (old_lst, new_lst):
+    '''
+    Args:
+        * old_lst: a list of nested lists
+        * new_lst: empty list
+    Description:
+        Takes a list of nested lists and fills
+        an empty list with all of its items.
+    Ex:
+        [a,[b,c]] --> [a, b, c]
+    '''
+    for item in old_lst:
+        if isinstance(item, list):
+            unpack_list(item, new_lst)
+        else:
+            new_lst.append(item)
 
 
 #Build the parser
