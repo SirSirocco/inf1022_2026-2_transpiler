@@ -1,5 +1,6 @@
 import ply.yacc as yacc
 from src.lexer import tokens
+from src.utils import print_error
 
 precedence = (
     ("right", "ASSIGN"),
@@ -108,8 +109,8 @@ def p_arithmetic_identifier(p):
     if isinstance(variables[p[1]], int):
         p[0] = variables[p[1]]
     else:
-        print(f"Syntax error at line {p.lineno(1)}:")
-        print("Cannot perform arithmetic between tokens of different types.")
+        print_error(f"Syntax error at line {p.lineno(1)}:")
+        print_error("Cannot perform arithmetic between tokens of different types.")
         raise SyntaxError
 
 
@@ -145,16 +146,16 @@ def p_arithmetic_unary_minus(p):
 
 def p_error(p):
     if p is None:
-        print("Syntax error: Unexpected end of file (EOF).")
+        print_error("Syntax error: Unexpected end of file (EOF).")
         return
 
-    print(f"Syntax error at line {p.lineno}:")
-    print(f"Unexpected token '{p.value}' of type '{p.type}'.")
+    print_error(f"Syntax error at line {p.lineno}:")
+    print_error(f"Unexpected token '{p.value}' of type '{p.type}'.")
 
     state = parser.state
 
     expected = list(parser.action[state].keys())
-    print(f"Expected one of: {expected}.")
+    print_error(f"Expected one of: {expected}.")
 
 
 parser = yacc.yacc()

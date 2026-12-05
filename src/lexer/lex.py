@@ -1,4 +1,5 @@
 import ply.lex as lex
+from src.utils import print_error
 
 reserved = {
     "IMPRIMIR": "PRINT",
@@ -78,7 +79,7 @@ def t_COMMENT(t):
 
 
 def t_error(t):
-    print(f"Illegal character '{t.value[0]}'.")
+    print_error(f"Illegal character '{t.value[0]}'.")
     t.lexer.skip(1)
 
 

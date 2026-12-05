@@ -2,6 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 from src.transpiler.constants import *
+from src.utils import print_error
 
 
 class TranspileError(Exception):
@@ -20,9 +21,6 @@ class Transpiler:
         arguments = self.__argument_parser()
         args = arguments.parse_args(argv)
         sys.exit(self.__transpile_arguments(args))
-
-    def __print_error(self, message: str) -> None:
-        print(message, file=sys.stderr)
 
     def __argument_parser(self) -> argparse.ArgumentParser:
         arguments = argparse.ArgumentParser(description=DESCRIPTION)
@@ -78,7 +76,7 @@ class Transpiler:
             self.__validate_source(args.source)
             self.__validate_output(args.output)
         except TranspileError as error:
-            self.__print_error(error.message)
+            print_error(error.message)
             return FAILURE
 
         output = self.__transpile_file(args.source, args.output)
