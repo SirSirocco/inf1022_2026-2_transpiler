@@ -1,4 +1,5 @@
 import ply.yacc as yacc
+from src.lexer import tokens
 
 precedence = (
     ("right", "ASSIGN"),
