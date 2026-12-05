@@ -44,8 +44,11 @@ t_DIVIDE = r"/"
 
 
 def t_NUM(t):
-    r"\d+"
-    t.value = int(t.value)
+    r"\d+\.\d+|\d+"
+    if "." in t.value:
+        t.value = float(t.value)
+    else:
+        t.value = int(t.value)
     return t
 
 

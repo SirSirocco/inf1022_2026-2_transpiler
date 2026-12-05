@@ -40,7 +40,7 @@ aritmetica ::= NUM
 
 | Lexema | Descrição |
 | --- | --- |
-| NUM | Inteiro não negativo: `\d+` |
+| NUM | Número não negativo: inteiro `\d+` ou decimal `\d+\.\d+` |
 | ID | Nome: letra ou `_`, seguido de letras, dígitos ou `_`. As palavras reservadas abaixo não são identificadores |
 | STR | Cadeia entre aspas duplas. As aspas não fazem parte do valor |
 | `=` | Atribuição |
@@ -76,4 +76,4 @@ Quando dois operadores disputam o mesmo operando, o de maior precedência é apl
 
 Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explícita.
 
-As comparações são produções de `expr`. Adição, subtração, multiplicação, divisão e menos unário são produções de `aritmetica`. Uma `expr` pode ser um valor `aritmetica`, então uma comparação pode receber um resultado aritmético em qualquer operando. Um operador aritmético combina apenas `aritmetica`: um número, um identificador, um valor aritmético entre parênteses, ou o menos unário aplicado a `aritmetica`.
+As comparações são produções de `expr`. Adição, subtração, multiplicação, divisão e menos unário são produções de `aritmetica`. Uma `expr` pode ser um valor `aritmetica`, então uma comparação pode receber um resultado aritmético em qualquer operando. Um operador aritmético combina apenas `aritmetica`. Os átomos são um `NUM` ou um `ID` cujo valor guardado é numérico, inteiro ou decimal. Uma cadeia ou um booleano nesse identificador é erro. Parênteses e operadores apenas agrupam esses números.
