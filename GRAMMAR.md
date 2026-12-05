@@ -67,13 +67,14 @@ Comentários iniciados por `#` seguem até o fim da linha e são ignorados. Espa
 
 ## Precedência
 
-Quando dois operadores disputam o mesmo operando, o de maior precedência é aplicado primeiro. Na lista abaixo, o item 1 tem a maior precedência e o item 4 a menor. Assim, `2 + 3 * 4` vale `2 + (3 * 4)`.
+Quando dois operadores disputam o mesmo operando, o de maior precedência é aplicado primeiro. Na lista abaixo, o item 1 tem a maior precedência e o item 5 a menor.
 
-1. `*` e `/` — associativos à esquerda.
-2. `+` e `-` — associativos à esquerda. O menos unário (`- aritmetica`) não tem entrada própria de precedência; a produção usa a precedência e a associatividade à esquerda de `-`.
-3. `==`, `!=`, `<`, `<=`, `>` e `>=` — associativos à esquerda.
-4. `=` — associativo à direita. Na gramática ocorre apenas em `VAR ID = expr`.
+Assim, `2 + 3 * 4` vale `2 + (3 * 4)`, e `3 + 4 * -5` vale `3 + (4 * (-5))`.
+
+1. Menos unário (`- aritmetica`) — associativo à direita.
+2. `*` e `/` — associativos à esquerda.
+3. `+` e `-` binários — associativos à esquerda.
+4. `==`, `!=`, `<`, `<=`, `>` e `>=` — associativos à esquerda.
+5. `=` — associativo à direita.
 
 Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explícita.
-
-As comparações são produções de `expr`. Adição, subtração, multiplicação, divisão e menos unário são produções de `aritmetica`. Uma `expr` pode ser um valor `aritmetica`, então uma comparação pode receber um resultado aritmético em qualquer operando. Um operador aritmético combina apenas `aritmetica`. Os átomos são um `NUM` ou um `ID` cujo valor guardado é numérico, inteiro ou decimal. Uma cadeia ou um booleano nesse identificador é erro. Parênteses e operadores apenas agrupam esses números.

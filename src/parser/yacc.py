@@ -5,6 +5,7 @@ precedence = (
     ("left", "EQUAL", "NOTEQUAL", "LESS", "LESSEQUAL", "GREATER", "GREATEREQUAL"),
     ("left", "PLUS", "MINUS"),
     ("left", "MULTIPLY", "DIVIDE"),
+    ("right", "UMINUS"),
 )
 
 variables = {}
@@ -137,7 +138,7 @@ def p_arithmetic_divide(p):
 
 
 def p_arithmetic_unary_minus(p):
-    "aritmetica : MINUS aritmetica"
+    "aritmetica : MINUS aritmetica %prec UMINUS"
     p[0] = (-1) * p[2]
 
 
