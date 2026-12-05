@@ -1,3 +1,3 @@
-from src.utils.logging import print_error
+from src.utils.logger import Logger
 
-__all__ = ["print_error"]
+__all__ = ["Logger"]

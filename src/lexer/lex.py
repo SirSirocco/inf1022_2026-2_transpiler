@@ -1,5 +1,8 @@
 import ply.lex as lex
-from src.utils import print_error
+from src.lexer.column import find_column, with_lexcolumn
+from src.lexer.logger import LoggerLexer
+
+logger_lex = LoggerLexer()
 
 reserved = {
     "IMPRIMIR": "PRINT",
@@ -79,8 +82,16 @@ def t_COMMENT(t):
 
 
 def t_error(t):
-    print_error(f"Illegal character '{t.value[0]}'.")
+    line = t.lexer.lineno
+    column = find_column(t.lexer.lexdata, t)
+
+    if t.value[0] == '"':
+        logger_lex.err_unable_to_parse_string(line, column)
+    else:
+        logger_lex.err_illegal_character(t.value[0], line, column)
+
     t.lexer.skip(1)
 
 
 lexer = lex.lex()
+lexer.token = with_lexcolumn(lexer.token)

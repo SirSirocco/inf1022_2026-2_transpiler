@@ -2,7 +2,9 @@ import argparse
 import sys
 from pathlib import Path
 from src.transpiler.constants import *
-from src.utils import print_error
+from src.utils import Logger
+
+logger = Logger()
 
 
 class TranspileError(Exception):
@@ -76,7 +78,7 @@ class Transpiler:
             self.__validate_source(args.source)
             self.__validate_output(args.output)
         except TranspileError as error:
-            print_error(error.message)
+            logger.print_error(error.message)
             return FAILURE
 
         output = self.__transpile_file(args.source, args.output)
