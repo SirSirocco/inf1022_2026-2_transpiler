@@ -35,6 +35,8 @@ tokens = [
     'STR',
     #assignment
     'ASSIGN',
+    #return
+    'RETURN',
     #parentheses
     'LPAREN',
     'RPAREN',
@@ -50,10 +52,13 @@ tokens = [
     'MINUS',
     'MULTIPLY',
     'DIVIDE',
+    #comma
+    'COMMA'
 ] + list(reserved.values())
 
 #Regular expressions
 t_ASSIGN       = r'='
+t_RETURN       = r'->'
 t_LPAREN       = r'\('
 t_RPAREN       = r'\)'
 t_EQUALS       = r'=='
@@ -66,10 +71,10 @@ t_PLUS         = r'\+'
 t_MINUS        = r'-'
 t_MULTIPLY     = r'\*'
 t_DIVIDE       = r'/'
+t_COMMA        = r','
 
 
 def t_NUM(t):
-    # r'\d+'
     r'(?<![a-zA-Z:])[-+]?\d*\.?\d+'
     if '.' in t.value:
         t.value = float(t.value)
