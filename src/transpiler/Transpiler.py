@@ -4,6 +4,11 @@ from pathlib import Path
 from src.transpiler.constants import *
 
 
+class TranspileError(Exception):
+    def __init__(self, message: str):
+        self.message = message
+
+
 class Transpiler:
     def __init__(self, lexer, parser, semantic_analyzer, code_generator):
         self.lexer = lexer
@@ -12,44 +17,71 @@ class Transpiler:
         self.code_generator = code_generator
 
     def transpile(self, argv: list[str] | None = None) -> None:
-        arguments = self._argument_parser()
+        arguments = self.__argument_parser()
         args = arguments.parse_args(argv)
-        sys.exit(self._transpile_arguments(args))
+        sys.exit(self.__transpile_arguments(args))
 
-    def _transpile_source(self, source: str) -> str:
+    def __print_error(self, message: str) -> None:
+        print(message, file=sys.stderr)
+
+    def __argument_parser(self) -> argparse.ArgumentParser:
+        arguments = argparse.ArgumentParser(description=DESCRIPTION)
+        arguments.add_argument(SOURCE_ARGUMENT, type=Path, help=SOURCE_HELP)
+        arguments.add_argument(OUTPUT_SHORT, OUTPUT_LONG, type=Path, help=OUTPUT_HELP)
+        return arguments
+
+    def __transpile_source(self, source: str) -> str:
         self.lexer.lineno = INITIAL_LINE
         tree = self.parser.parse(source, lexer=self.lexer)
         analyzed = self.semantic_analyzer.analyze(tree)
         return self.code_generator.generate(analyzed)
 
-    def _transpile_file(
+    def __output_omitted(self, output_path: Path | None) -> bool:
+        return output_path is None
+
+    def __transpile_file(
         self, source_path: Path, output_path: Path | None = None
     ) -> Path:
         source = source_path.read_text(encoding=ENCODING)
-        python = self._transpile_source(source)
+        python = self.__transpile_source(source)
 
-        if output_path is None:
+        if self.__output_omitted(output_path):
             output_path = source_path.with_suffix(PYTHON_SUFFIX)
+
+        elif output_path.is_dir():
+            output_name = source_path.with_suffix(PYTHON_SUFFIX).name
+            # The '/' is a path operator. It joins the directory and the file name.
+            output_path = output_path / output_name
+
         output_path.write_text(python, encoding=ENCODING)
 
         return output_path
 
-    def _transpile_arguments(self, args: argparse.Namespace) -> int:
-        if args.source.suffix != ORQ_SUFFIX:
-            print(UNEXPECTED_SUFFIX.format(path=args.source), file=sys.stderr)
+    def __validate_suffix(self, path: Path) -> None:
+        if path.suffix != ORQ_SUFFIX:
+            message = UNEXPECTED_SUFFIX.format(path=path)
+            raise TranspileError(message)
+
+    def __validate_source(self, path: Path) -> None:
+        if not path.is_file():
+            message = MISSING_FILE.format(path=path)
+            raise TranspileError(message)
+
+    def __validate_output(self, path: Path | None) -> None:
+        if not self.__output_omitted(path) and not path.exists():
+            message = MISSING_OUTPUT.format(path=path)
+            raise TranspileError(message)
+
+    def __transpile_arguments(self, args: argparse.Namespace) -> int:
+        try:
+            self.__validate_suffix(args.source)
+            self.__validate_source(args.source)
+            self.__validate_output(args.output)
+        except TranspileError as error:
+            self.__print_error(error.message)
             return FAILURE
 
-        output = self._transpile_file(args.source, args.output)
-        print(TRANSPILED.format(source=args.source, output=output))
+        output = self.__transpile_file(args.source, args.output)
+        message = TRANSPILED.format(source=args.source, output=output)
+        print(message)
         return SUCCESS
-
-    def _argument_parser(self) -> argparse.ArgumentParser:
-        arguments = argparse.ArgumentParser(description=DESCRIPTION)
-        arguments.add_argument(SOURCE_ARGUMENT, type=Path, help=SOURCE_HELP)
-        arguments.add_argument(
-            OUTPUT_SHORT,
-            OUTPUT_LONG,
-            type=Path,
-            help=OUTPUT_HELP,
-        )
-        return arguments
