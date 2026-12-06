@@ -8,7 +8,7 @@ class CodeGenerator:
 
     def generate(self, tree: NodeSemProgram) -> str:
         self.__tree = NodeGenProgram(tree)
-        return "from runtime.servicos import *\n"
+        return self.__tree.generate_code()
 
 
 code_generator = CodeGenerator()

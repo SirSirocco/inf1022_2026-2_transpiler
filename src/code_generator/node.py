@@ -11,20 +11,32 @@ class LeafGenNumber(Leaf):
     def __init__(self, node: LeafSemNumber):
         self.value = node.value
 
+    def generate_code(self) -> str:
+        return str(self.value)
+
 
 class LeafGenIdentifier(Leaf):
     def __init__(self, node: LeafSemIdentifier):
         self.value = node.value
+
+    def generate_code(self) -> str:
+        return self.value
 
 
 class LeafGenString(Leaf):
     def __init__(self, node: LeafSemString):
         self.value = node.value
 
+    def generate_code(self) -> str:
+        return repr(self.value)
+
 
 class LeafGenBoolean(Leaf):
     def __init__(self, node: LeafSemBoolean):
         self.value = node.value
+
+    def generate_code(self) -> str:
+        return str(self.value)
 
 
 class NodeGenComposite(Node):
@@ -40,6 +52,10 @@ class NodeGenProgram(NodeGenComposite):
         commands = tuple(generation_node(command) for command in node.children())
         super().__init__(commands)
 
+    def generate_code(self) -> str:
+        commands = "\n".join(command.generate_code() for command in self.children())
+        return f"from runtime.servicos import *\n\n{commands}\n"
+
 
 class NodeGenAssign(NodeGenComposite):
     def __init__(self, node: NodeSemAssign):
@@ -47,11 +63,20 @@ class NodeGenAssign(NodeGenComposite):
         expression = generation_node(node.children()[1])
         super().__init__((self.identifier, expression))
 
+    def generate_code(self) -> str:
+        identifier = self.identifier.generate_code()
+        expression = self.children()[1].generate_code()
+        return f"{identifier} = {expression}"
+
 
 class NodeGenPrint(NodeGenComposite):
     def __init__(self, node: NodeSemPrint):
         expression = generation_node(node.children()[0])
         super().__init__((expression,))
+
+    def generate_code(self) -> str:
+        expression = self.children()[0].generate_code()
+        return f"print({expression})"
 
 
 class NodeGenService(NodeGenComposite):
@@ -73,6 +98,13 @@ class NodeGenService(NodeGenComposite):
 
         super().__init__(children)
 
+    def generate_code(self) -> str:
+        arguments = ", ".join(argument.generate_code() for argument in self.arguments)
+        call = f"{self.function_identifier.generate_code()}({arguments})"
+        if self.target is None:
+            return call
+        return f"{self.target.generate_code()} = {call}"
+
 
 class NodeGenBinary(NodeGenComposite):
     def __init__(self, node: NodeSemBinary):
@@ -81,12 +113,21 @@ class NodeGenBinary(NodeGenComposite):
         right = generation_node(node.children()[1])
         super().__init__((left, right))
 
+    def generate_code(self) -> str:
+        left = self.children()[0].generate_code()
+        right = self.children()[1].generate_code()
+        return f"({left} {self.operator} {right})"
+
 
 class NodeGenUnary(NodeGenComposite):
     def __init__(self, node: NodeSemUnary):
         self.operator = node.operator
         operand = generation_node(node.children()[0])
         super().__init__((operand,))
+
+    def generate_code(self) -> str:
+        operand = self.children()[0].generate_code()
+        return f"({self.operator}{operand})"
 
 
 _GENERATION.update(
