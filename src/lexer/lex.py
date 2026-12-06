@@ -4,6 +4,7 @@ from src.lexer.logger import LoggerLexer
 
 logger_lex = LoggerLexer()
 
+#Reserved words
 reserved = {
     "IMPRIMIR": "PRINT",
     "INICIO": "BEGIN",
@@ -11,13 +12,16 @@ reserved = {
     "VAR": "VAR",
     "VERDADEIRO": "TRUE",
     "FALSO": "FALSE",
+    "SERVICO" : "SERVICO"
 }
 
+#List of token names
 tokens = [
     "NUM",
     "ID",
     "STR",
     "ASSIGN",
+    "RETURN",
     "LPAREN",
     "RPAREN",
     "EQUAL",
@@ -30,21 +34,25 @@ tokens = [
     "MINUS",
     "MULTIPLY",
     "DIVIDE",
+    "COMMA",
 ] + list(reserved.values())
 
-t_ASSIGN = r"="
-t_LPAREN = r"\("
-t_RPAREN = r"\)"
-t_EQUAL = r"=="
-t_NOTEQUAL = r"!="
-t_LESS = r"<"
-t_LESSEQUAL = r"<="
-t_GREATER = r">"
-t_GREATEREQUAL = r">="
-t_PLUS = r"\+"
-t_MINUS = r"-"
-t_MULTIPLY = r"\*"
-t_DIVIDE = r"/"
+#Regular expressions
+t_ASSIGN       = r'='
+t_RETURN       = r'->'
+t_LPAREN       = r'\('
+t_RPAREN       = r'\)'
+t_EQUALS       = r'=='
+t_NOTEQUALS    = r'!='
+t_LESSER       = r'<'
+t_LESSEREQUAL  = r'<='
+t_GREATER      = r'>'
+t_GREATEREQUAL = r'>='
+t_PLUS         = r'\+'
+t_MINUS        = r'-'
+t_MULTIPLY     = r'\*'
+t_DIVIDE       = r'/'
+t_COMMA        = r','
 
 
 def t_NUM(t):
@@ -55,31 +63,26 @@ def t_NUM(t):
         t.value = int(t.value)
     return t
 
-
 def t_ID(t):
-    r"[a-zA-Z_][a-zA-Z_0-9]*"
-    t.type = reserved.get(t.value, "ID")  # check for reserved words
+    r'[a-zA-Z_][a-zA-Z_0-9]*'
+    t.type = reserved.get(t.value,'ID') #check for reserved words
     return t
-
 
 def t_STR(t):
     r'"(.*?)"'
-    t.value = t.value[1:-1]  # remove open and closing quotation marks
+    t.value = t.value[1:-1] #remove open and closing quotation marks
     return t
 
-
 def t_newline(t):
-    r"\n+"
+    r'\n+'
     t.lexer.lineno += len(t.value)
 
 
-t_ignore = " \t"  # ignored characters
-
+t_ignore  = ' \t' # ignored characters
 
 def t_COMMENT(t):
-    r"\#.*"
+    r'\#.*'
     pass
-
 
 def t_error(t):
     line = t.lexer.lineno
