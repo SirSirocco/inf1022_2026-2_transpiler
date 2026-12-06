@@ -10,5 +10,5 @@ def script_names() -> list[str]:
 @pytest.mark.parametrize("name", script_names())
 def test_script_output(name: str) -> None:
     generated = SCRIPTS_GENERATED / f"{name}{PYTHON_SUFFIX}"
-    expected_path = SCRIPTS / f"{name}{EXPECTED_SUFFIX}"
+    expected_path = SCRIPTS / f"{name}{SCRIPT_EXPECTED_SUFFIX}"
     assert_output(generated, expected_path)

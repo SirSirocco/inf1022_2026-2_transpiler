@@ -86,7 +86,7 @@ Assim, `2 + 3 * 4` vale `2 + (3 * 4)`, e `3 + 4 * -5` vale `3 + (4 * (-5))`.
 1. Menos unário (`- aritmetica`) — associativo à direita.
 2. `*` e `/` — associativos à esquerda.
 3. `+` e `-` binários — associativos à esquerda.
-4. `==`, `!=`, `<`, `<=`, `>` e `>=` — associativos à esquerda.
+4. `==`, `!=`, `<`, `<=`, `>` e `>=` — não associativos. Uma comparação encadeada, como `a < b < c`, é um erro de sintaxe.
 5. `=` — associativo à direita.
 
 Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explícita.

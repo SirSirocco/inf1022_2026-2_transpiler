@@ -8,7 +8,7 @@ logger_yacc = LoggerParser()
 # Precedence of operators
 precedence = (
     ("right", "ASSIGN"),
-    ("left", "EQUAL", "NOTEQUAL", "LESS", "LESSEQUAL", "GREATER", "GREATEREQUAL"),
+    ("nonassoc", "EQUAL", "NOTEQUAL", "LESS", "LESSEQUAL", "GREATER", "GREATEREQUAL"),
     ("left", "PLUS", "MINUS"),
     ("left", "MULTIPLY", "DIVIDE"),
     ("right", "UMINUS"),

@@ -1,0 +1,4 @@
+INICIO
+VAR x = 2 > 1
+IMPRIMIR x
+FIM

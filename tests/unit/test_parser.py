@@ -1,4 +1,5 @@
 import pytest
+import re
 from src.lexer import lexer
 from src.parser import parser
 from src.parser.node import *
@@ -122,6 +123,13 @@ def test_COMMANDS_one_is_a_single_command():
     produced = parse_commands("IMPRIMIR 1")
     assert len(produced) == 1
     assert isinstance(produced[0], NodeSynPrint)
+
+
+@pytest.mark.parametrize("expression", ["a < b < c", "a >= b <= c"])
+def test_COMPARISON_chain_is_a_syntax_error(expression, capsys):
+    produced = parser.parse(f"INICIO\nVAR x = {expression}\nFIM\n", lexer=lexer)
+    assert produced is None
+    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
 
 
 def test_EXPRESSION_arithmetic_is_passed_through():
