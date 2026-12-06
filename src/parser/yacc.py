@@ -2,7 +2,7 @@ import ply.yacc as yacc
 from src.lexer import tokens
 from src.utils import print_error
 
-#Precedence of operators
+# Precedence of operators
 precedence = (
     ("right", "ASSIGN"),
     ("left", "EQUAL", "NOTEQUAL", "LESS", "LESSEQUAL", "GREATER", "GREATEREQUAL"),
@@ -11,10 +11,11 @@ precedence = (
     ("right", "UMINUS"),
 )
 
-#Dictionary to store variables values
+# Dictionary to store variables values
 variables = {}
 
-#Basic grammar
+
+# Basic grammar
 def p_program(p):
     "programa : BEGIN comandos END"
     p[0] = p[2]
@@ -98,7 +99,8 @@ def p_expression_greater_equal(p):
     "expr : expr GREATEREQUAL expr"
     p[0] = p[1] >= p[3]
 
-#Arithmetic
+
+# Arithmetic
 def p_expression_arithmetic(p):
     "expr : aritmetica"
     p[0] = p[1]
@@ -115,7 +117,7 @@ def p_arithmetic_identifier(p):
         p[0] = 0
     else:
         if isinstance(variables[p[1]], int) or isinstance(variables[p[1]], float):
-            p[0] =  variables[p[1]]
+            p[0] = variables[p[1]]
         else:
             print(f"Syntax error at line {p.lineno(1)}:")
             print(f"Cannot perform aritmetic between tokens of diferent types.")
@@ -151,44 +153,52 @@ def p_arithmetic_unary_minus(p):
     "aritmetica : MINUS aritmetica %prec UMINUS"
     p[0] = (-1) * p[2]
 
+
 def p_argumento_expr(p):
-    'argumento : expr'
+    "argumento : expr"
     p[0] = p[1]
+
 
 # External services
 def p_servico(p):
-    'comando : SERVICO ID LPAREN RPAREN'
+    "comando : SERVICO ID LPAREN RPAREN"
     func = getattr(serv, p[2])
     func()
 
+
 def p_servico_retorno(p):
-    'comando : SERVICO ID LPAREN RPAREN RETURN ID'
+    "comando : SERVICO ID LPAREN RPAREN RETURN ID"
     func = getattr(serv, p[2])
     variables[p[6]] = func()
 
+
 def p_servico_argumentos(p):
-    'comando : SERVICO ID LPAREN argumentos RPAREN'
+    "comando : SERVICO ID LPAREN argumentos RPAREN"
     func = getattr(serv, p[2])
     args = []
     unpack_list(p[4], args)
     func(*args)
 
+
 def p_servico_argumentos_retorno(p):
-    'comando : SERVICO ID LPAREN argumentos RPAREN RETURN ID'
+    "comando : SERVICO ID LPAREN argumentos RPAREN RETURN ID"
     func = getattr(serv, p[2])
     args = []
     unpack_list(p[4], args)
     variables[p[7]] = func(*args)
 
+
 def p_argumentos_argumentos(p):
-    'argumentos : argumento COMMA argumentos'
+    "argumentos : argumento COMMA argumentos"
     p[0] = [p[1], p[3]]
 
-def p_argumentos_argumento(p):
-    'argumentos : argumento'
-    p[0] = p[1]    
 
-#Error
+def p_argumentos_argumento(p):
+    "argumentos : argumento"
+    p[0] = p[1]
+
+
+# Error
 def p_error(p):
     if p is None:
         print_error("Syntax error: Unexpected end of file (EOF).")
@@ -202,9 +212,10 @@ def p_error(p):
     expected = list(parser.action[state].keys())
     print_error(f"Expected one of: {expected}.")
 
-#Utilitarians
-def unpack_list (old_lst, new_lst):
-    '''
+
+# Utilitarians
+def unpack_list(old_lst, new_lst):
+    """
     Args:
         * old_lst: a list of nested lists
         * new_lst: empty list
@@ -213,7 +224,7 @@ def unpack_list (old_lst, new_lst):
         an empty list with all of its items.
     Ex:
         [a,[b,c]] --> [a, b, c]
-    '''
+    """
     for item in old_lst:
         if isinstance(item, list):
             unpack_list(item, new_lst)
@@ -221,5 +232,5 @@ def unpack_list (old_lst, new_lst):
             new_lst.append(item)
 
 
-#Build the parser
+# Build the parser
 parser = yacc.yacc()
