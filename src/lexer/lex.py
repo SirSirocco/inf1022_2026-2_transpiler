@@ -1,59 +1,40 @@
-# '''
-# programa   ::= INICIO comandos FIM
-# comandos   ::= comando { comando }
-# comando    ::= VAR ID = expr
-#                | SERVICO ID ( [ argumentos ] ) [ -> ID ]
-#                | IMPRIMIR expr
-# argumentos ::= expr { , expr }
-# expr       ::= ID | NUM | STR | VERDADEIRO | FALSO
-
-# expr       ::= aritmetica
-# aritmetica ::= (aritmetica)
-# aritmetica ::= aritmetica + aritmetica
-# aritmetica ::= aritmetica - aritmetica
-# aritmetica ::= aritmetica * aritmetica
-# aritmetica ::= aritmetica / aritmetica
-
 import ply.lex as lex
+from src.lexer.column import find_column, with_lexcolumn
+from src.lexer.logger import LoggerLexer
+
+logger_lex = LoggerLexer()
 
 #Reserved words
 reserved = {
-    'IMPRIMIR'   : 'IMPRIMIR',
-    'INICIO'     : 'INICIO',
-    'FIM'        : 'FIM',
-    'VAR'        : 'VAR',
-    'VERDADEIRO' : 'VERDADEIRO',
-    'FALSO'      : 'FALSO',
-    'SERVICO'    : 'SERVICO'
+    "IMPRIMIR": "PRINT",
+    "INICIO": "BEGIN",
+    "FIM": "END",
+    "VAR": "VAR",
+    "VERDADEIRO": "TRUE",
+    "FALSO": "FALSE",
+    "SERVICO" : "SERVICO"
 }
 
 #List of token names
 tokens = [
-    #terminals
-    'NUM',
-    'ID',
-    'STR',
-    #assignment
-    'ASSIGN',
-    #return
-    'RETURN',
-    #parentheses
-    'LPAREN',
-    'RPAREN',
-    #comparisson
-    'EQUALS',
-    'NOTEQUALS',
-    'LESSER',
-    'LESSEREQUAL',
-    'GREATER',
-    'GREATEREQUAL',
-    #arithmetic
-    'PLUS',
-    'MINUS',
-    'MULTIPLY',
-    'DIVIDE',
-    #comma
-    'COMMA'
+    "NUM",
+    "ID",
+    "STR",
+    "ASSIGN",
+    "RETURN",
+    "LPAREN",
+    "RPAREN",
+    "EQUAL",
+    "NOTEQUAL",
+    "LESS",
+    "LESSEQUAL",
+    "GREATER",
+    "GREATEREQUAL",
+    "PLUS",
+    "MINUS",
+    "MULTIPLY",
+    "DIVIDE",
+    "COMMA",
 ] + list(reserved.values())
 
 #Regular expressions
@@ -75,8 +56,8 @@ t_COMMA        = r','
 
 
 def t_NUM(t):
-    r'(?<![a-zA-Z:])[-+]?\d*\.?\d+'
-    if '.' in t.value:
+    r"\d+\.\d+|\d+"
+    if "." in t.value:
         t.value = float(t.value)
     else:
         t.value = int(t.value)
@@ -104,8 +85,16 @@ def t_COMMENT(t):
     pass
 
 def t_error(t):
-    print("Illegal character '%s'" % t.value[0])
+    line = t.lexer.lineno
+    column = find_column(t.lexer.lexdata, t)
+
+    if t.value[0] == '"':
+        logger_lex.err_unable_to_parse_string(line, column)
+    else:
+        logger_lex.err_illegal_character(t.value[0], line, column)
+
     t.lexer.skip(1)
 
-#Build the lexer
-lexer = lex.lex(debug=True)
+
+lexer = lex.lex()
+lexer.token = with_lexcolumn(lexer.token)
