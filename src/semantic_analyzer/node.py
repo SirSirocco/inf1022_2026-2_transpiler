@@ -10,26 +10,31 @@ def semantic_node(node: Node) -> Node:
 class LeafSemNumber(Leaf):
     def __init__(self, node: LeafSynNumber):
         self.value = node.value
+        self.lineno = node.lineno
 
 
 class LeafSemIdentifier(Leaf):
     def __init__(self, node: LeafSynIdentifier):
         self.value = node.value
+        self.lineno = node.lineno
 
 
 class LeafSemString(Leaf):
     def __init__(self, node: LeafSynString):
         self.value = node.value
+        self.lineno = node.lineno
 
 
 class LeafSemBoolean(Leaf):
     def __init__(self, node: LeafSynBoolean):
         self.value = node.value
+        self.lineno = node.lineno
 
 
 class NodeSemComposite(Node):
-    def __init__(self, children: tuple[Node, ...]):
+    def __init__(self, children: tuple[Node, ...], lineno: int):
         self.__children = children
+        self.lineno = lineno
 
     def children(self) -> tuple[Node, ...]:
         return self.__children
@@ -38,20 +43,26 @@ class NodeSemComposite(Node):
 class NodeSemProgram(NodeSemComposite):
     def __init__(self, node: NodeSynProgram):
         commands = tuple(semantic_node(command) for command in node.children())
-        super().__init__(commands)
+        super().__init__(commands, node.lineno)
 
 
 class NodeSemAssign(NodeSemComposite):
     def __init__(self, node: NodeSynAssign):
         self.identifier = LeafSemIdentifier(node.identifier)
         expression = semantic_node(node.children()[1])
-        super().__init__((self.identifier, expression))
+        super().__init__((self.identifier, expression), node.lineno)
+
+
+class NodeSemParallel(NodeSemComposite):
+    def __init__(self, node: NodeSynParallel):
+        services = tuple(semantic_node(service) for service in node.children())
+        super().__init__(services, node.lineno)
 
 
 class NodeSemPrint(NodeSemComposite):
     def __init__(self, node: NodeSynPrint):
         expression = semantic_node(node.children()[0])
-        super().__init__((expression,))
+        super().__init__((expression,), node.lineno)
 
 
 class NodeSemService(NodeSemComposite):
@@ -71,7 +82,7 @@ class NodeSemService(NodeSemComposite):
         if self.target is not None:
             children = children + (self.target,)
 
-        super().__init__(children)
+        super().__init__(children, node.lineno)
 
 
 class NodeSemBinary(NodeSemComposite):
@@ -79,14 +90,14 @@ class NodeSemBinary(NodeSemComposite):
         self.operator = node.operator
         left = semantic_node(node.children()[0])
         right = semantic_node(node.children()[1])
-        super().__init__((left, right))
+        super().__init__((left, right), node.lineno)
 
 
 class NodeSemUnary(NodeSemComposite):
     def __init__(self, node: NodeSynUnary):
         self.operator = node.operator
         operand = semantic_node(node.children()[0])
-        super().__init__((operand,))
+        super().__init__((operand,), node.lineno)
 
 
 _SEMANTIC.update(
@@ -97,6 +108,7 @@ _SEMANTIC.update(
         LeafSynBoolean: LeafSemBoolean,
         NodeSynProgram: NodeSemProgram,
         NodeSynAssign: NodeSemAssign,
+        NodeSynParallel: NodeSemParallel,
         NodeSynPrint: NodeSemPrint,
         NodeSynService: NodeSemService,
         NodeSynBinary: NodeSemBinary,
