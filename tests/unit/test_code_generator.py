@@ -33,6 +33,43 @@ def test_PARALLEL_runs_calls_together_and_keeps_following_commands():
     )
 
 
+def test_REPEAT_evaluates_the_count_once():
+    source = """INICIO
+                VAR i = 1
+                REPITA i + 2 VEZES
+                IMPRIMIR i
+                VAR i = i + 1
+                FIM
+                FIM
+            """
+    assert generate(source) == (
+        "from runtime.servicos import *\n"
+        "\n"
+        "i = 1\n"
+        "for REPITA in range((i + 2)):\n"
+        "\tprint(i)\n"
+        "\ti = (i + 1)\n"
+    )
+
+
+def test_REPEAT_nests_the_indentation_level():
+    source = """INICIO
+                REPITA 2 VEZES
+                REPITA 3 VEZES
+                IMPRIMIR 1
+                FIM
+                FIM
+                FIM
+            """
+    assert generate(source) == (
+        "from runtime.servicos import *\n"
+        "\n"
+        "for REPITA in range(2):\n"
+        "\tfor REPITA in range(3):\n"
+        "\t\tprint(1)\n"
+    )
+
+
 def test_PROGRAM_without_parallel_imports_only_services():
     assert (
         generate("INICIO\nIMPRIMIR 1\nFIM\n")

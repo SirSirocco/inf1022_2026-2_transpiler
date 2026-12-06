@@ -1,7 +1,10 @@
+from src.code_generator.context import Context
 from src.semantic_analyzer.node import *
 
 # PARALELO is reserved, so generated code cannot clash with a program name.
 RESULTS = "PARALELO"
+# REPITA is reserved, so the loop name cannot clash with a program name.
+REPEAT = "REPITA"
 
 _GENERATION: dict[type[Node], type[Node]] = {}
 
@@ -60,8 +63,10 @@ class NodeGenProgram(NodeGenComposite):
     def parallel(self) -> bool:
         return self.__parallel
 
-    def generate_code(self) -> str:
-        commands = "\n".join(command.generate_code() for command in self.children())
+    def generate_code(self, context: Context) -> str:
+        commands = "\n".join(
+            command.generate_code(context) for command in self.children()
+        )
         imports = "from runtime.servicos import *"
         if self.parallel:
             imports += "\nfrom runtime.orqlang_runtime import executar_paralelo"
@@ -74,10 +79,10 @@ class NodeGenAssign(NodeGenComposite):
         expression = generation_node(node.children()[1])
         super().__init__((self.identifier, expression))
 
-    def generate_code(self) -> str:
+    def generate_code(self, context: Context) -> str:
         identifier = self.identifier.generate_code()
         expression = self.children()[1].generate_code()
-        return f"{identifier} = {expression}"
+        return context.statement(f"{identifier} = {expression}")
 
 
 class NodeGenParallel(NodeGenComposite):
@@ -101,11 +106,11 @@ class NodeGenParallel(NodeGenComposite):
         identifier = self.__identifier(service)
         return f'{identifier} = {RESULTS}["{identifier}"]'
 
-    def generate_code(self) -> str:
+    def generate_code(self, context: Context) -> str:
         tasks = ", ".join(self.__task(service) for service in self.children())
         assignments = [self.__assignment(service) for service in self.children()]
         lines = [f"{RESULTS} = executar_paralelo([{tasks}])", *assignments]
-        return "\n".join(lines)
+        return "\n".join(context.statement(line) for line in lines)
 
 
 class NodeGenPrint(NodeGenComposite):
@@ -113,9 +118,26 @@ class NodeGenPrint(NodeGenComposite):
         expression = generation_node(node.children()[0])
         super().__init__((expression,))
 
-    def generate_code(self) -> str:
+    def generate_code(self, context: Context) -> str:
         expression = self.children()[0].generate_code()
-        return f"print({expression})"
+        return context.statement(f"print({expression})")
+
+
+class NodeGenRepeat(NodeGenComposite):
+    def __init__(self, node: NodeSemRepeat):
+        count = generation_node(node.count)
+        commands = tuple(generation_node(command) for command in node.commands)
+        self.count = count
+        self.commands = commands
+        super().__init__((count, *commands))
+
+    def generate_code(self, context: Context) -> str:
+        count = self.count.generate_code()
+        header = context.statement(f"for {REPEAT} in range({count}):")
+        context.enter()
+        body = "\n".join(command.generate_code(context) for command in self.commands)
+        context.leave()
+        return f"{header}\n{body}"
 
 
 class NodeGenService(NodeGenComposite):
@@ -137,12 +159,12 @@ class NodeGenService(NodeGenComposite):
 
         super().__init__(children)
 
-    def generate_code(self) -> str:
+    def generate_code(self, context: Context) -> str:
         arguments = ", ".join(argument.generate_code() for argument in self.arguments)
         call = f"{self.function_identifier.generate_code()}({arguments})"
         if self.target is None:
-            return call
-        return f"{self.target.generate_code()} = {call}"
+            return context.statement(call)
+        return context.statement(f"{self.target.generate_code()} = {call}")
 
 
 class NodeGenBinary(NodeGenComposite):
@@ -179,6 +201,7 @@ _GENERATION.update(
         NodeSemAssign: NodeGenAssign,
         NodeSemParallel: NodeGenParallel,
         NodeSemPrint: NodeGenPrint,
+        NodeSemRepeat: NodeGenRepeat,
         NodeSemService: NodeGenService,
         NodeSemBinary: NodeGenBinary,
         NodeSemUnary: NodeGenUnary,
