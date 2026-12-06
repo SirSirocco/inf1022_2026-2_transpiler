@@ -211,6 +211,17 @@ def test_PROGRAM_is_the_list_of_commands():
 
 
 @pytest.mark.parametrize(
+    ("commands", "parallel"),
+    [
+        ("IMPRIMIR 1", False),
+        ("PARALELO\nSERVICO f() -> a\nSERVICO g() -> b\nFIM", True),
+    ],
+)
+def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
+    assert parse_program(commands).parallel is parallel
+
+
+@pytest.mark.parametrize(
     ("source", "error"),
     [
         ("", "[Syntactic error] Unexpected end of file (EOF) at line 1.\n"),

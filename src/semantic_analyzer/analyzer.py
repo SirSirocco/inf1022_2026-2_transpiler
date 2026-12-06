@@ -11,28 +11,24 @@ class SemanticAnalyzer:
 
     def analyze(self, tree: NodeSynProgram) -> NodeSemProgram:
         analyzed = NodeSemProgram(tree)
-        self.__check(analyzed)
+        if analyzed.parallel:
+            self.__check_parallel(analyzed)
         self.__tree = analyzed
         return self.__tree
 
-    def __check_parallel(self, node: NodeSemParallel) -> None:
-        seen: list[str] = []
-        for service in node.children():
-            identifier = service.target.value
-
-            if identifier in seen:
-                message = self.__logger.err_duplicate_parallel_output(
-                    identifier, service.target.lineno
-                )
-                raise SemanticError(message)
-
-            seen.append(identifier)
-
-    def __check(self, node) -> None:
+    def __check_parallel(self, node) -> None:
         if isinstance(node, NodeSemParallel):
-            self.__check_parallel(node)
+            seen: list[str] = []
+            for service in node.children():
+                identifier = service.target.value
+                if identifier in seen:
+                    message = self.__logger.err_duplicate_parallel_output(
+                        identifier, service.target.lineno
+                    )
+                    raise SemanticError(message)
+                seen.append(identifier)
         for child in node.children():
-            self.__check(child)
+            self.__check_parallel(child)
 
 
 semantic_analyzer = SemanticAnalyzer(LoggerSemantic())

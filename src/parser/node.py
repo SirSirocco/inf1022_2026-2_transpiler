@@ -1,30 +1,36 @@
 """A node's lineno is the lineno of the first symbol of the production that created it,
 even when that symbol is not stored in the tree.
 A terminal leaf receives the token lineno.
+The root keeps the relevant flags.
 """
 
 from src.tree import Leaf, Node
 
 
-class LeafSynNumber(Leaf):
+class LeafSyn(Leaf):
+    def has_parallel(self) -> bool:
+        return False
+
+
+class LeafSynNumber(LeafSyn):
     def __init__(self, value: int | float, lineno: int):
         self.value = value
         self.lineno = lineno
 
 
-class LeafSynIdentifier(Leaf):
+class LeafSynIdentifier(LeafSyn):
     def __init__(self, value: str, lineno: int):
         self.value = value
         self.lineno = lineno
 
 
-class LeafSynString(Leaf):
+class LeafSynString(LeafSyn):
     def __init__(self, value: str, lineno: int):
         self.value = value
         self.lineno = lineno
 
 
-class LeafSynBoolean(Leaf):
+class LeafSynBoolean(LeafSyn):
     def __init__(self, value: bool, lineno: int):
         self.value = value
         self.lineno = lineno
@@ -38,10 +44,18 @@ class NodeSynComposite(Node):
     def children(self) -> tuple[Node, ...]:
         return self.__children
 
+    def has_parallel(self) -> bool:
+        return any(child.has_parallel() for child in self.children())
+
 
 class NodeSynProgram(NodeSynComposite):
     def __init__(self, commands: tuple[Node, ...], lineno: int):
         super().__init__(commands, lineno)
+        self.__parallel = self.has_parallel()
+
+    @property
+    def parallel(self) -> bool:
+        return self.__parallel
 
 
 class NodeSynAssign(NodeSynComposite):
@@ -53,6 +67,9 @@ class NodeSynAssign(NodeSynComposite):
 class NodeSynParallel(NodeSynComposite):
     def __init__(self, services: tuple[Node, ...], lineno: int):
         super().__init__(services, lineno)
+
+    def has_parallel(self) -> bool:
+        return True
 
 
 class NodeSynPrint(NodeSynComposite):

@@ -1,5 +1,8 @@
 from src.semantic_analyzer.node import *
 
+# PARALELO is reserved, so generated code cannot clash with a program name.
+RESULTS = "PARALELO"
+
 _GENERATION: dict[type[Node], type[Node]] = {}
 
 
@@ -51,10 +54,18 @@ class NodeGenProgram(NodeGenComposite):
     def __init__(self, node: NodeSemProgram):
         commands = tuple(generation_node(command) for command in node.children())
         super().__init__(commands)
+        self.__parallel = node.parallel
+
+    @property
+    def parallel(self) -> bool:
+        return self.__parallel
 
     def generate_code(self) -> str:
         commands = "\n".join(command.generate_code() for command in self.children())
-        return f"from runtime.servicos import *\n\n{commands}\n"
+        imports = "from runtime.servicos import *"
+        if self.parallel:
+            imports += "\nfrom runtime.orqlang_runtime import executar_paralelo"
+        return f"{imports}\n\n{commands}\n"
 
 
 class NodeGenAssign(NodeGenComposite):
@@ -67,6 +78,34 @@ class NodeGenAssign(NodeGenComposite):
         identifier = self.identifier.generate_code()
         expression = self.children()[1].generate_code()
         return f"{identifier} = {expression}"
+
+
+class NodeGenParallel(NodeGenComposite):
+    def __init__(self, node: NodeSemParallel):
+        services = tuple(generation_node(service) for service in node.children())
+        super().__init__(services)
+
+    def __arguments(self, service) -> str:
+        return ", ".join(argument.generate_code() for argument in service.arguments)
+
+    def __call(self, service) -> str:
+        return f"{service.function_identifier.generate_code()}({self.__arguments(service)})"
+
+    def __identifier(self, service) -> str:
+        return service.target.generate_code()
+
+    def __task(self, service) -> str:
+        return f'("{self.__identifier(service)}", lambda: {self.__call(service)})'
+
+    def __assignment(self, service) -> str:
+        identifier = self.__identifier(service)
+        return f'{identifier} = {RESULTS}["{identifier}"]'
+
+    def generate_code(self) -> str:
+        tasks = ", ".join(self.__task(service) for service in self.children())
+        assignments = [self.__assignment(service) for service in self.children()]
+        lines = [f"{RESULTS} = executar_paralelo([{tasks}])", *assignments]
+        return "\n".join(lines)
 
 
 class NodeGenPrint(NodeGenComposite):
@@ -138,6 +177,7 @@ _GENERATION.update(
         LeafSemBoolean: LeafGenBoolean,
         NodeSemProgram: NodeGenProgram,
         NodeSemAssign: NodeGenAssign,
+        NodeSemParallel: NodeGenParallel,
         NodeSemPrint: NodeGenPrint,
         NodeSemService: NodeGenService,
         NodeSemBinary: NodeGenBinary,

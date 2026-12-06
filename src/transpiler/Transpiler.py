@@ -1,6 +1,7 @@
 import argparse
 import sys
 from pathlib import Path
+from src.semantic_analyzer import SemanticError
 from src.transpiler.constants import *
 from src.utils import Logger
 
@@ -81,7 +82,11 @@ class Transpiler:
             logger.print_error(error.message)
             return FAILURE
 
-        output = self.__transpile_file(args.source, args.output)
+        try:
+            output = self.__transpile_file(args.source, args.output)
+        except SemanticError:
+            return FAILURE
+
         message = TRANSPILED.format(source=args.source, output=output)
         print(message)
         return SUCCESS

@@ -44,6 +44,11 @@ class NodeSemProgram(NodeSemComposite):
     def __init__(self, node: NodeSynProgram):
         commands = tuple(semantic_node(command) for command in node.children())
         super().__init__(commands, node.lineno)
+        self.__parallel = node.parallel
+
+    @property
+    def parallel(self) -> bool:
+        return self.__parallel
 
 
 class NodeSemAssign(NodeSemComposite):
