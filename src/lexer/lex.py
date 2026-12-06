@@ -96,7 +96,7 @@ def t_error(t):
     if t.value[0] == '"':
         logger_lex.err_unable_to_parse_string(line, column)
     else:
-        logger_lex.err_illegal_character(t.value[0], line, column)
+        logger_lex.err_unable_to_parse_token(t.value[0], line, column)
 
     t.lexer.skip(1)
 

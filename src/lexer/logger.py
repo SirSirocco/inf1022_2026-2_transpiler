@@ -2,8 +2,8 @@ from src.utils import Logger
 
 
 class LoggerLexer(Logger):
-    def err_illegal_character(self, character: str, line: int, column: int) -> str:
-        message = f"[Lexic error] Illegal character '{character}' at line {line}, column {column}."
+    def err_unable_to_parse_token(self, character: str, line: int, column: int) -> str:
+        message = f"[Lexic error] Unable to parse token at line {line}, column {column}. Last processing character: '{character}'."
         self.print_error(message)
         return message
 

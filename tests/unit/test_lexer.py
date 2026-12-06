@@ -5,8 +5,8 @@ from src.lexer.logger import LoggerLexer
 logger = LoggerLexer()
 
 
-def err_char(character: str, line: int, column: int) -> str:
-    return f"{logger.err_illegal_character(character, line, column)}\n"
+def err_token(character: str, line: int, column: int) -> str:
+    return f"{logger.err_unable_to_parse_token(character, line, column)}\n"
 
 
 def err_str(line: int, column: int) -> str:
@@ -40,8 +40,8 @@ def test_COMMENT_is_ignored_until_end_of_line():
     assert tokens("1 # rest\n2") == [("NUM", 1), ("NUM", 2)]
 
 
-def test_ERROR_reports_an_illegal_character_and_skips_it(capsys):
-    expected = err_char(".", 1, 3)
+def test_ERROR_reports_unable_to_parse_token_and_skips_it(capsys):
+    expected = err_token(".", 1, 3)
     capsys.readouterr()
     assert tokens("1 . 2") == [("NUM", 1), ("NUM", 2)]
     assert capsys.readouterr().err == expected
@@ -89,9 +89,9 @@ def test_NUMBERS_integer_token_value_is_an_int(source):
         ("42", [("NUM", 42)], ""),
         ("4  \n\n 2", [("NUM", 4), ("NUM", 2)], ""),
         ("4.2", [("NUM", 4.2)], ""),
-        ("4. 2", [("NUM", 4), ("NUM", 2)], err_char(".", 1, 2)),
-        ("4 .2", [("NUM", 4), ("NUM", 2)], err_char(".", 1, 3)),
-        ("1\n.", [("NUM", 1)], err_char(".", 2, 1)),
+        ("4. 2", [("NUM", 4), ("NUM", 2)], err_token(".", 1, 2)),
+        ("4 .2", [("NUM", 4), ("NUM", 2)], err_token(".", 1, 3)),
+        ("1\n.", [("NUM", 1)], err_token(".", 2, 1)),
     ],
 )
 def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
@@ -119,11 +119,11 @@ def test_RESERVED_WORDS_token_value_equals_word(word, token_type):
     ("source", "expected", "error"),
     [
         ('"oi"', [("STR", "oi")], ""),
-        ("'oi'", [("ID", "oi")], err_char("'", 1, 1) + err_char("'", 1, 4)),
+        ("'oi'", [("ID", "oi")], err_token("'", 1, 1) + err_token("'", 1, 4)),
         ('"oi', [("ID", "oi")], err_str(1, 1)),
         ('oi"', [("ID", "oi")], err_str(1, 3)),
-        ("\"oi'", [("ID", "oi")], err_str(1, 1) + err_char("'", 1, 4)),
-        ("'oi\"", [("ID", "oi")], err_char("'", 1, 1) + err_str(1, 4)),
+        ("\"oi'", [("ID", "oi")], err_str(1, 1) + err_token("'", 1, 4)),
+        ("'oi\"", [("ID", "oi")], err_token("'", 1, 1) + err_str(1, 4)),
         ('1\n"', [("NUM", 1)], err_str(2, 1)),
     ],
 )
