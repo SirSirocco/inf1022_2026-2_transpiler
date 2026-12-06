@@ -12,6 +12,15 @@ comandos ::= comando comandos
 
 comando ::= VAR ID = expr
           | IMPRIMIR expr
+          | SERVICO ID ( )
+          | SERVICO ID ( ) -> ID
+          | SERVICO ID ( argumentos )
+          | SERVICO ID ( argumentos ) -> ID
+
+argumentos ::= argumento , argumentos
+             | argumento
+
+argumento ::= expr
 
 expr ::= ID
        | NUM
@@ -56,12 +65,15 @@ aritmetica ::= NUM
 | `>=` | Maior ou igual |
 | `(` | Parêntese esquerdo |
 | `)` | Parêntese direito |
+| `,` | Separador de argumentos |
+| `->` | Destino do retorno de um serviço |
 | INICIO | Início do programa |
 | FIM | Fim do programa |
 | VAR | Declaração de variável |
 | IMPRIMIR | Impressão de um valor |
 | VERDADEIRO | Booleano verdadeiro |
 | FALSO | Booleano falso |
+| SERVICO | Chamada de serviço |
 
 Comentários iniciados por `#` seguem até o fim da linha e são ignorados. Espaços e tabulações são ignorados. Uma sequência de quebras de linha atualiza a contagem de linhas e não é devolvida como terminal.
 
