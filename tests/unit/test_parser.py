@@ -1,10 +1,16 @@
 import pytest
+from src.lexer import lexer
 from src.parser import parser
 from src.parser.node import *
 
 
+@pytest.fixture(autouse=True)
+def before_each():
+    lexer.lineno = 1
+
+
 def parse_program(commands: str) -> NodeSynProgram:
-    tree = parser.parse(f"INICIO\n{commands}\nFIM\n")
+    tree = parser.parse(f"INICIO\n{commands}\nFIM\n", lexer=lexer)
     assert isinstance(tree, NodeSynProgram)
     return tree
 
@@ -173,10 +179,26 @@ def test_PRINT_prints_an_expression():
 
 
 def test_PROGRAM_is_the_list_of_commands():
-    root = parser.parse("INICIO\nIMPRIMIR 1\nFIM\n")
+    root = parser.parse("INICIO\nIMPRIMIR 1\nFIM\n", lexer=lexer)
     assert isinstance(root, NodeSynProgram)
     assert len(root.children()) == 1
     assert isinstance(root.children()[0], NodeSynPrint)
+
+
+@pytest.mark.parametrize(
+    ("source", "error"),
+    [
+        ("", "[Syntactic error] Unexpected end of file (EOF) at line 1.\n"),
+        (
+            "INICIO FIM",
+            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'SERVICE'].\n",
+        ),
+    ],
+)
+def test_PROGRAM_without_commands_is_an_error(source, error, capsys):
+    produced = parser.parse(source, lexer=lexer)
+    assert produced is None
+    assert capsys.readouterr().err == error
 
 
 def test_SERVICE_arguments():
