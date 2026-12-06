@@ -225,3 +225,7 @@ __marimo__/
 # Transpiled files
 OrqLang_Kit/orqlang-kit/gerado/
 scripts/generated/
+
+# Parser files
+parser.out
+parsetab.py
