@@ -45,6 +45,11 @@ def p_command_print(p):
     p[0] = NodeSynPrint(p[2], p.lineno(1))
 
 
+def p_command_repeat(p):
+    "comando : REPEAT expr TIMES comandos END"
+    p[0] = NodeSynRepeat(p[2], p[4], p.lineno(1))
+
+
 def p_expression_identifier(p):
     "expr : ID"
     p[0] = LeafSynIdentifier(p[1], p.lineno(1))

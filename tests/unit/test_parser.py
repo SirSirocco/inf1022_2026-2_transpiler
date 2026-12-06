@@ -227,7 +227,7 @@ def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
         ("", "[Syntactic error] Unexpected end of file (EOF) at line 1.\n"),
         (
             "INICIO FIM",
-            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'SERVICE', 'PARALLEL'].\n",
+            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'REPEAT', 'SERVICE', 'PARALLEL'].\n",
         ),
     ],
 )
@@ -268,6 +268,18 @@ def test_PARALLEL_requires_at_least_two_calls(capsys):
     produced = parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
     assert produced is None
     assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+
+
+def test_REPEAT_keeps_the_count_and_the_commands():
+    root = parse_program("REPITA i + 2 VEZES\nIMPRIMIR i\nVAR i = i + 1\nFIM")
+    repeat = root.children()[0]
+    assert isinstance(repeat, NodeSynRepeat)
+    assert repeat.lineno == 2
+    assert isinstance(repeat.count, NodeSynBinary)
+    assert repeat.count.operator == "+"
+    printed, assigned = repeat.commands
+    assert isinstance(printed, NodeSynPrint)
+    assert isinstance(assigned, NodeSynAssign)
 
 
 def test_PARALLEL_services_keep_source_order():

@@ -13,7 +13,9 @@ reserved = {
     "VERDADEIRO": "TRUE",
     "FALSO": "FALSE",
     "PARALELO": "PARALLEL",
+    "REPITA": "REPEAT",
     "SERVICO": "SERVICE",
+    "VEZES": "TIMES",
 }
 
 # List of token names

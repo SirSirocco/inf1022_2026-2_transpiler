@@ -77,6 +77,13 @@ class NodeSynPrint(NodeSynComposite):
         super().__init__((expression,), lineno)
 
 
+class NodeSynRepeat(NodeSynComposite):
+    def __init__(self, count: Node, commands: tuple[Node, ...], lineno: int):
+        self.count = count
+        self.commands = commands
+        super().__init__((count, *commands), lineno)
+
+
 class NodeSynService(NodeSynComposite):
     def __init__(
         self,

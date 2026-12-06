@@ -17,6 +17,7 @@ comando ::= VAR ID = expr
           | SERVICO ID ( argumentos )
           | SERVICO ID ( argumentos ) -> ID
           | PARALELO chamadas FIM
+          | REPITA expr VEZES comandos FIM
 
 chamadas ::= chamada chamadas
            | chamada chamada
@@ -82,6 +83,8 @@ aritmetica ::= NUM
 | FALSO | Booleano falso |
 | SERVICO | Chamada de serviço |
 | PARALELO | Início de um bloco de serviços executados em paralelo. O bloco termina em FIM e contém pelo menos duas chamadas com destino |
+| REPITA | Início de um bloco repetido `expr` vezes. `expr` deve produzir um inteiro não negativo. A contagem é avaliada uma única vez na entrada do bloco e não tem validação estática de tipo |
+| VEZES | Separa a contagem dos comandos de um bloco `REPITA` |
 
 Comentários iniciados por `#` seguem até o fim da linha e são ignorados. Espaços e tabulações são ignorados. Uma sequência de quebras de linha atualiza a contagem de linhas e não é devolvida como terminal.
 
@@ -102,3 +105,5 @@ Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explíci
 ## Restrições semânticas
 
 Em um bloco `PARALELO`, as variáveis de retorno das chamadas devem ser todas distintas.
+
+Em `REPITA expr VEZES`, `expr` deve produzir um inteiro não negativo.
