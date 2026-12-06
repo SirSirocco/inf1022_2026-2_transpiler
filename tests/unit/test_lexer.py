@@ -100,6 +100,22 @@ def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
 
 
 @pytest.mark.parametrize(
+    "word",
+    [
+        "imprimir",
+        "Inicio",
+        "fim",
+        "var",
+        "Verdadeiro",
+        "falso",
+        "Servico",
+    ],
+)
+def test_RESERVED_WORDS_are_case_sensitive(word):
+    assert tokens(word) == [("ID", word)]
+
+
+@pytest.mark.parametrize(
     ("word", "token_type"),
     [
         ("IMPRIMIR", "PRINT"),
