@@ -108,6 +108,7 @@ def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
         ("VAR", "VAR"),
         ("VERDADEIRO", "TRUE"),
         ("FALSO", "FALSE"),
+        ("SERVICO", "SERVICE"),
     ],
 )
 def test_RESERVED_WORDS_token_value_equals_word(word, token_type):
@@ -147,6 +148,7 @@ def test_STRINGS_value_drops_the_quotes(source, value):
     ("source", "expected"),
     [
         ("=", [("ASSIGN", "=")]),
+        ("->", [("RETURN", "->")]),
         ("(", [("LPAREN", "(")]),
         (")", [("RPAREN", ")")]),
         ("==", [("EQUAL", "==")]),
@@ -159,6 +161,7 @@ def test_STRINGS_value_drops_the_quotes(source, value):
         ("-", [("MINUS", "-")]),
         ("*", [("MULTIPLY", "*")]),
         ("/", [("DIVIDE", "/")]),
+        (",", [("COMMA", ",")]),
     ],
 )
 def test_SYMBOLS_identify_their_pattern(source, expected):

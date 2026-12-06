@@ -12,7 +12,7 @@ reserved = {
     "VAR": "VAR",
     "VERDADEIRO": "TRUE",
     "FALSO": "FALSE",
-    "SERVICO": "SERVICO",
+    "SERVICO": "SERVICE",
 }
 
 # List of token names
