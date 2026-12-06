@@ -40,6 +40,11 @@ class NodeSynAssign(NodeSynComposite):
         super().__init__((identifier, expression))
 
 
+class NodeSynParallel(NodeSynComposite):
+    def __init__(self, services: tuple[Node, ...]):
+        super().__init__(services)
+
+
 class NodeSynPrint(NodeSynComposite):
     def __init__(self, expression: Node):
         super().__init__((expression,))

@@ -12,6 +12,7 @@ reserved = {
     "VAR": "VAR",
     "VERDADEIRO": "TRUE",
     "FALSO": "FALSE",
+    "PARALELO": "PARALLEL",
     "SERVICO": "SERVICE",
 }
 

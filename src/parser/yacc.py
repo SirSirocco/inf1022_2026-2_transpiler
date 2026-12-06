@@ -186,6 +186,35 @@ def p_arguments_one(p):
     p[0] = (p[1],)
 
 
+def p_command_parallel(p):
+    "comando : PARALLEL chamadas END"
+    p[0] = NodeSynParallel(p[2])
+
+
+def p_parallel_calls_many(p):
+    "chamadas : chamada chamadas"
+    p[0] = (p[1],) + p[2]
+
+
+def p_parallel_calls_two(p):
+    "chamadas : chamada chamada"
+    p[0] = (p[1], p[2])
+
+
+def p_parallel_call_return(p):
+    "chamada : SERVICE ID LPAREN RPAREN RETURN ID"
+    name = LeafSynIdentifier(p[2])
+    target = LeafSynIdentifier(p[6])
+    p[0] = NodeSynService(name, (), target)
+
+
+def p_parallel_call_arguments_return(p):
+    "chamada : SERVICE ID LPAREN argumentos RPAREN RETURN ID"
+    name = LeafSynIdentifier(p[2])
+    target = LeafSynIdentifier(p[7])
+    p[0] = NodeSynService(name, p[4], target)
+
+
 # Error
 def p_error(p):
     if p is None:

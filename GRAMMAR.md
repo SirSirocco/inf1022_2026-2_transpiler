@@ -16,6 +16,13 @@ comando ::= VAR ID = expr
           | SERVICO ID ( ) -> ID
           | SERVICO ID ( argumentos )
           | SERVICO ID ( argumentos ) -> ID
+          | PARALELO chamadas FIM
+
+chamadas ::= chamada chamadas
+           | chamada chamada
+
+chamada ::= SERVICO ID ( ) -> ID
+          | SERVICO ID ( argumentos ) -> ID
 
 argumentos ::= argumento , argumentos
              | argumento
@@ -74,6 +81,7 @@ aritmetica ::= NUM
 | VERDADEIRO | Booleano verdadeiro |
 | FALSO | Booleano falso |
 | SERVICO | Chamada de serviço |
+| PARALELO | Início de um bloco de serviços executados em paralelo. O bloco termina em FIM e contém pelo menos duas chamadas com destino |
 
 Comentários iniciados por `#` seguem até o fim da linha e são ignorados. Espaços e tabulações são ignorados. Uma sequência de quebras de linha atualiza a contagem de linhas e não é devolvida como terminal.
 
@@ -90,3 +98,7 @@ Assim, `2 + 3 * 4` vale `2 + (3 * 4)`, e `3 + 4 * -5` vale `3 + (4 * (-5))`.
 5. `=` — associativo à direita.
 
 Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explícita.
+
+## Restrições semânticas
+
+Em um bloco `PARALELO`, as variáveis de retorno das chamadas devem ser todas distintas.

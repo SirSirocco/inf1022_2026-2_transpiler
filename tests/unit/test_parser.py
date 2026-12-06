@@ -20,6 +20,14 @@ def parse_commands(commands: str) -> tuple[object, ...]:
     return parse_program(commands).children()
 
 
+def parse_parallel_command(parallel_block: str) -> NodeSynParallel:
+    produced = parse_commands(parallel_block)
+    assert len(produced) == 1
+    parallel = produced[0]
+    assert isinstance(parallel, NodeSynParallel)
+    return parallel
+
+
 def parse_printed_expression(expression: str):
     produced = parse_commands(f"IMPRIMIR {expression}")
     assert len(produced) == 1
@@ -199,7 +207,7 @@ def test_PROGRAM_is_the_list_of_commands():
         ("", "[Syntactic error] Unexpected end of file (EOF) at line 1.\n"),
         (
             "INICIO FIM",
-            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'SERVICE'].\n",
+            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'SERVICE', 'PARALLEL'].\n",
         ),
     ],
 )
@@ -207,6 +215,53 @@ def test_PROGRAM_without_commands_is_an_error(source, error, capsys):
     produced = parser.parse(source, lexer=lexer)
     assert produced is None
     assert capsys.readouterr().err == error
+
+
+def test_PARALLEL_calls_without_arguments():
+    produced = parse_parallel_command(
+        "PARALELO\nSERVICO f() -> a\nSERVICO g() -> b\nFIM"
+    )
+    assert len(produced.children()) == 2
+    first, second = produced.children()
+    assert first.function_identifier.value == "f"
+    assert first.arguments == ()
+    assert first.target.value == "a"
+    assert second.function_identifier.value == "g"
+    assert second.arguments == ()
+    assert second.target.value == "b"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "PARALELO\nFIM",
+        "PARALELO\nSERVICO f(1)\nFIM",
+    ],
+)
+def test_PARALLEL_requires_a_service_with_a_target(command, capsys):
+    produced = parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
+    assert produced is None
+    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+
+
+def test_PARALLEL_requires_at_least_two_calls(capsys):
+    produced = parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
+    assert produced is None
+    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+
+
+def test_PARALLEL_services_keep_source_order():
+    produced = parse_parallel_command(
+        "PARALELO\nSERVICO f(1) -> a\nSERVICO g(2) -> b\nFIM"
+    )
+    assert len(produced.children()) == 2
+    first, second = produced.children()
+    assert first.function_identifier.value == "f"
+    assert first.target.value == "a"
+    assert first.arguments[0].value == 1
+    assert second.function_identifier.value == "g"
+    assert second.target.value == "b"
+    assert second.arguments[0].value == 2
 
 
 def test_SERVICE_arguments():
