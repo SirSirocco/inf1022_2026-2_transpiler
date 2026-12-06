@@ -184,6 +184,15 @@ def test_EXPRESSION_true():
     assert produced.value is True
 
 
+def test_LINE_of_a_node_is_the_line_of_its_first_element():
+    root = parser.parse("INICIO\nIMPRIMIR\n1\nFIM\n", lexer=lexer)
+    printed = root.children()[0]
+    number = printed.children()[0]
+    assert number.lineno == 3
+    assert printed.lineno == 2
+    assert root.lineno == 1
+
+
 def test_PRINT_prints_an_expression():
     produced = parse_commands("IMPRIMIR 1")
     assert len(produced) == 1
