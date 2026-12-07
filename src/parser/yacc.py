@@ -1,5 +1,6 @@
 import ply.yacc as yacc
 from src.lexer import lexer, tokens
+from src.parser.error import SyntacticError
 from src.parser.logger import LoggerParser
 from src.parser.node import *
 
@@ -237,12 +238,13 @@ def p_parallel_call_arguments_return(p):
 # Error
 def p_error(p):
     if p is None:
-        logger_yacc.err_unexpected_end_of_file(lexer.lineno)
-        return
+        message = logger_yacc.err_unexpected_end_of_file(lexer.lineno)
+    else:
+        state = parser.state
+        expected = list(parser.action[state].keys())
+        message = logger_yacc.err_syntax(p.lineno, p.value, p.type, expected)
 
-    state = parser.state
-    expected = list(parser.action[state].keys())
-    logger_yacc.err_syntax(p.lineno, p.value, p.type, expected)
+    raise SyntacticError(message)
 
 
 parser = yacc.yacc()

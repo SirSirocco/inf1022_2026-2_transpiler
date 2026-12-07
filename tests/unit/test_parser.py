@@ -1,7 +1,7 @@
 import pytest
 import re
 from src.lexer import lexer
-from src.parser import parser
+from src.parser import SyntacticError, parser
 from src.parser.node import *
 
 
@@ -135,8 +135,8 @@ def test_COMMANDS_one_is_a_single_command():
 
 @pytest.mark.parametrize("expression", ["a < b < c", "a >= b <= c"])
 def test_COMPARISON_chain_is_a_syntax_error(expression, capsys):
-    produced = parser.parse(f"INICIO\nVAR x = {expression}\nFIM\n", lexer=lexer)
-    assert produced is None
+    with pytest.raises(SyntacticError):
+        parser.parse(f"INICIO\nVAR x = {expression}\nFIM\n", lexer=lexer)
     assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
 
 
@@ -253,14 +253,14 @@ def test_PARALLEL_calls_without_arguments():
     ],
 )
 def test_PARALLEL_requires_a_service_with_a_target(command, capsys):
-    produced = parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
-    assert produced is None
+    with pytest.raises(SyntacticError):
+        parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
     assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
 
 
 def test_PARALLEL_requires_at_least_two_calls(capsys):
-    produced = parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
-    assert produced is None
+    with pytest.raises(SyntacticError):
+        parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
     assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
 
 
@@ -317,8 +317,8 @@ def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
     ],
 )
 def test_PROGRAM_without_commands_is_an_error(source, error, capsys):
-    produced = parser.parse(source, lexer=lexer)
-    assert produced is None
+    with pytest.raises(SyntacticError):
+        parser.parse(source, lexer=lexer)
     assert re.search(error, capsys.readouterr().err)
 
 
