@@ -1,6 +1,7 @@
 import argparse
 import sys
 from pathlib import Path
+from src.lexer import LexicalError
 from src.parser import SyntacticError
 from src.semantic_analyzer import SemanticError
 from src.transpiler.constants import *
@@ -85,7 +86,7 @@ class Transpiler:
 
         try:
             output = self.__transpile_file(args.source, args.output)
-        except (SyntacticError, SemanticError):
+        except (LexicalError, SyntacticError, SemanticError):
             return FAILURE
 
         message = TRANSPILED.format(source=args.source, output=output)

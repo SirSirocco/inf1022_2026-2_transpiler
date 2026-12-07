@@ -137,7 +137,7 @@ def test_COMMANDS_one_is_a_single_command():
 def test_COMPARISON_chain_is_a_syntax_error(expression, capsys):
     with pytest.raises(SyntacticError):
         parser.parse(f"INICIO\nVAR x = {expression}\nFIM\n", lexer=lexer)
-    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+    assert re.search(r"\[Erro sintático\]", capsys.readouterr().err)
 
 
 def test_EXPRESSION_arithmetic_is_passed_through():
@@ -255,13 +255,13 @@ def test_PARALLEL_calls_without_arguments():
 def test_PARALLEL_requires_a_service_with_a_target(command, capsys):
     with pytest.raises(SyntacticError):
         parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
-    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+    assert re.search(r"\[Erro sintático\]", capsys.readouterr().err)
 
 
 def test_PARALLEL_requires_at_least_two_calls(capsys):
     with pytest.raises(SyntacticError):
         parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
-    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+    assert re.search(r"\[Erro sintático\]", capsys.readouterr().err)
 
 
 def test_PARALLEL_services_keep_source_order():
@@ -309,10 +309,10 @@ def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
 @pytest.mark.parametrize(
     ("source", "error"),
     [
-        ("", r"\[Syntactic error\] Unexpected end of file \(EOF\) at line 1\.\n"),
+        ("", r"\[Erro sintático\] Fim de arquivo inesperado na linha 1\.\n"),
         (
             "INICIO FIM",
-            r"\[Syntactic error\] Syntax error at line 1\. Unexpected token 'FIM' of type 'END'\.",
+            r"\[Erro sintático\] Erro de sintaxe na linha 1\. Token inesperado 'FIM' do tipo 'END'\.",
         ),
     ],
 )

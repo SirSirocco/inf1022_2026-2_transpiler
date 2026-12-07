@@ -1,5 +1,6 @@
 import ply.lex as lex
 from src.lexer.column import find_column, with_lexcolumn
+from src.lexer.error import LexicalError
 from src.lexer.logger import LoggerLexer
 
 logger_lex = LoggerLexer()
@@ -100,11 +101,11 @@ def t_error(t):
     column = find_column(t.lexer.lexdata, t)
 
     if t.value[0] == '"':
-        logger_lex.err_unable_to_parse_string(line, column)
+        message = logger_lex.err_unable_to_parse_string(line, column)
     else:
-        logger_lex.err_unable_to_parse_token(t.value[0], line, column)
+        message = logger_lex.err_unable_to_parse_token(t.value[0], line, column)
 
-    t.lexer.skip(1)
+    raise LexicalError(message)
 
 
 lexer = lex.lex()

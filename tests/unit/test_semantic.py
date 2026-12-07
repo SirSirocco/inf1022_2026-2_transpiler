@@ -29,4 +29,4 @@ def test_PARALLEL_duplicate_output_is_an_error(capsys):
     )
     with pytest.raises(SemanticError):
         semantic_analyzer.analyze(tree)
-    assert re.search(r"\[Semantic error\]", capsys.readouterr().err)
+    assert re.search(r"\[Erro semântico\]", capsys.readouterr().err)
