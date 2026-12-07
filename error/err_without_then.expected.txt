@@ -1,0 +1,1 @@
+Erro sintático na linha 4: o SE da linha 3 não tem ENTAO. IMPRIMIR aparece onde a gramática espera ENTAO.

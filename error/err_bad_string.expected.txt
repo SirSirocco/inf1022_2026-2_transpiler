@@ -1,0 +1,1 @@
+Erro léxico na linha 2: a cadeia aberta pelas aspas depois de IMPRIMIR não é fechada.
