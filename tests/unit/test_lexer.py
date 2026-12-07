@@ -108,10 +108,13 @@ def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
         "var",
         "Verdadeiro",
         "falso",
-        "paralelo",
-        "repita",
         "Servico",
+        "se",
+        "Entao",
+        "senao",
+        "repita",
         "vezes",
+        "paralelo",
     ],
 )
 def test_RESERVED_WORDS_are_case_sensitive(word):
@@ -127,10 +130,13 @@ def test_RESERVED_WORDS_are_case_sensitive(word):
         ("VAR", "VAR"),
         ("VERDADEIRO", "TRUE"),
         ("FALSO", "FALSE"),
-        ("PARALELO", "PARALLEL"),
-        ("REPITA", "REPEAT"),
         ("SERVICO", "SERVICE"),
+        ("SE", "IF"),
+        ("ENTAO", "THEN"),
+        ("SENAO", "ELSE"),
+        ("REPITA", "REPEAT"),
         ("VEZES", "TIMES"),
+        ("PARALELO", "PARALLEL"),
     ],
 )
 def test_RESERVED_WORDS_token_value_equals_word(word, token_type):

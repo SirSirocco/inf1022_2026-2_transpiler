@@ -123,6 +123,42 @@ class NodeGenPrint(NodeGenComposite):
         return context.statement(f"print({expression})")
 
 
+class NodeGenIf(NodeGenComposite):
+    def __init__(self, node: NodeSemIf):
+        condition = generation_node(node.condition)
+        then_commands = tuple(
+            generation_node(command) for command in node.then_commands
+        )
+        else_commands = tuple(
+            generation_node(command) for command in node.else_commands
+        )
+        self.condition = condition
+        self.then_commands = then_commands
+        self.else_commands = else_commands
+        super().__init__((condition, *then_commands, *else_commands))
+
+    def generate_code(self, context: Context) -> str:
+        header = context.statement(f"if {self.condition.generate_code()}:")
+
+        context.enter()
+        then_body = "\n".join(
+            command.generate_code(context) for command in self.then_commands
+        )
+        context.leave()
+
+        if not self.else_commands:
+            return f"{header}\n{then_body}"
+
+        else_header = context.statement("else:")
+        context.enter()
+        else_body = "\n".join(
+            command.generate_code(context) for command in self.else_commands
+        )
+        context.leave()
+
+        return f"{header}\n{then_body}\n{else_header}\n{else_body}"
+
+
 class NodeGenRepeat(NodeGenComposite):
     def __init__(self, node: NodeSemRepeat):
         count = generation_node(node.count)
@@ -201,6 +237,7 @@ _GENERATION.update(
         NodeSemAssign: NodeGenAssign,
         NodeSemParallel: NodeGenParallel,
         NodeSemPrint: NodeGenPrint,
+        NodeSemIf: NodeGenIf,
         NodeSemRepeat: NodeGenRepeat,
         NodeSemService: NodeGenService,
         NodeSemBinary: NodeGenBinary,

@@ -184,6 +184,44 @@ def test_EXPRESSION_true():
     assert produced.value is True
 
 
+def test_IF_binds_else_to_the_nearest_open_conditional():
+    root = parse_program(
+        "SE a ENTAO\nSE b ENTAO\nIMPRIMIR 1\nSENAO\nIMPRIMIR 2\nFIM\nFIM"
+    )
+    outer = root.children()[0]
+    assert isinstance(outer, NodeSynIf)
+    assert outer.else_commands == ()
+    inner = outer.then_commands[0]
+    assert isinstance(inner, NodeSynIf)
+    assert isinstance(inner.else_commands[0], NodeSynPrint)
+    assert inner.else_commands[0].children()[0].value == 2
+
+
+def test_IF_keeps_else_on_the_outer_conditional_when_the_inner_one_is_closed():
+    root = parse_program(
+        "SE a ENTAO\nSE b ENTAO\nIMPRIMIR 1\nFIM\nSENAO\nIMPRIMIR 2\nFIM"
+    )
+    outer = root.children()[0]
+    assert isinstance(outer, NodeSynIf)
+    inner = outer.then_commands[0]
+    assert isinstance(inner, NodeSynIf)
+    assert inner.else_commands == ()
+    assert isinstance(outer.else_commands[0], NodeSynPrint)
+    assert outer.else_commands[0].children()[0].value == 2
+
+
+def test_IF_keeps_the_condition_and_the_commands():
+    root = parse_program("SE 0 ENTAO\nIMPRIMIR 1\nFIM")
+    conditional = root.children()[0]
+    assert isinstance(conditional, NodeSynIf)
+    assert conditional.lineno == 2
+    assert isinstance(conditional.condition, LeafSynNumber)
+    assert conditional.condition.value == 0
+    printed = conditional.then_commands[0]
+    assert isinstance(printed, NodeSynPrint)
+    assert conditional.else_commands == ()
+
+
 def test_LINE_of_a_node_is_the_line_of_its_first_element():
     root = parser.parse("INICIO\nIMPRIMIR\n1\nFIM\n", lexer=lexer)
     printed = root.children()[0]
@@ -191,6 +229,53 @@ def test_LINE_of_a_node_is_the_line_of_its_first_element():
     assert number.lineno == 3
     assert printed.lineno == 2
     assert root.lineno == 1
+
+
+def test_PARALLEL_calls_without_arguments():
+    produced = parse_parallel_command(
+        "PARALELO\nSERVICO f() -> a\nSERVICO g() -> b\nFIM"
+    )
+    assert len(produced.children()) == 2
+    first, second = produced.children()
+    assert first.function_identifier.value == "f"
+    assert first.arguments == ()
+    assert first.target.value == "a"
+    assert second.function_identifier.value == "g"
+    assert second.arguments == ()
+    assert second.target.value == "b"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "PARALELO\nFIM",
+        "PARALELO\nSERVICO f(1)\nFIM",
+    ],
+)
+def test_PARALLEL_requires_a_service_with_a_target(command, capsys):
+    produced = parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
+    assert produced is None
+    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+
+
+def test_PARALLEL_requires_at_least_two_calls(capsys):
+    produced = parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
+    assert produced is None
+    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
+
+
+def test_PARALLEL_services_keep_source_order():
+    produced = parse_parallel_command(
+        "PARALELO\nSERVICO f(1) -> a\nSERVICO g(2) -> b\nFIM"
+    )
+    assert len(produced.children()) == 2
+    first, second = produced.children()
+    assert first.function_identifier.value == "f"
+    assert first.target.value == "a"
+    assert first.arguments[0].value == 1
+    assert second.function_identifier.value == "g"
+    assert second.target.value == "b"
+    assert second.arguments[0].value == 2
 
 
 def test_PRINT_prints_an_expression():
@@ -227,7 +312,7 @@ def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
         ("", "[Syntactic error] Unexpected end of file (EOF) at line 1.\n"),
         (
             "INICIO FIM",
-            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'REPEAT', 'SERVICE', 'PARALLEL'].\n",
+            "[Syntactic error] Syntax error at line 1. Unexpected token 'FIM' of type 'END'. Expected one of: ['VAR', 'PRINT', 'REPEAT', 'IF', 'SERVICE', 'PARALLEL'].\n",
         ),
     ],
 )
@@ -235,39 +320,6 @@ def test_PROGRAM_without_commands_is_an_error(source, error, capsys):
     produced = parser.parse(source, lexer=lexer)
     assert produced is None
     assert capsys.readouterr().err == error
-
-
-def test_PARALLEL_calls_without_arguments():
-    produced = parse_parallel_command(
-        "PARALELO\nSERVICO f() -> a\nSERVICO g() -> b\nFIM"
-    )
-    assert len(produced.children()) == 2
-    first, second = produced.children()
-    assert first.function_identifier.value == "f"
-    assert first.arguments == ()
-    assert first.target.value == "a"
-    assert second.function_identifier.value == "g"
-    assert second.arguments == ()
-    assert second.target.value == "b"
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        "PARALELO\nFIM",
-        "PARALELO\nSERVICO f(1)\nFIM",
-    ],
-)
-def test_PARALLEL_requires_a_service_with_a_target(command, capsys):
-    produced = parser.parse(f"INICIO\n{command}\nFIM\n", lexer=lexer)
-    assert produced is None
-    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
-
-
-def test_PARALLEL_requires_at_least_two_calls(capsys):
-    produced = parser.parse("INICIO\nPARALELO\nSERVICO f() -> a\nFIM\n", lexer=lexer)
-    assert produced is None
-    assert re.search(r"\[Syntactic error\]", capsys.readouterr().err)
 
 
 def test_REPEAT_keeps_the_count_and_the_commands():
@@ -280,20 +332,6 @@ def test_REPEAT_keeps_the_count_and_the_commands():
     printed, assigned = repeat.commands
     assert isinstance(printed, NodeSynPrint)
     assert isinstance(assigned, NodeSynAssign)
-
-
-def test_PARALLEL_services_keep_source_order():
-    produced = parse_parallel_command(
-        "PARALELO\nSERVICO f(1) -> a\nSERVICO g(2) -> b\nFIM"
-    )
-    assert len(produced.children()) == 2
-    first, second = produced.children()
-    assert first.function_identifier.value == "f"
-    assert first.target.value == "a"
-    assert first.arguments[0].value == 1
-    assert second.function_identifier.value == "g"
-    assert second.target.value == "b"
-    assert second.arguments[0].value == 2
 
 
 def test_SERVICE_arguments():

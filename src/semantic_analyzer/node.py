@@ -79,6 +79,17 @@ class NodeSemRepeat(NodeSemComposite):
         super().__init__((count, *commands), node.lineno)
 
 
+class NodeSemIf(NodeSemComposite):
+    def __init__(self, node: NodeSynIf):
+        condition = semantic_node(node.condition)
+        then_commands = tuple(semantic_node(command) for command in node.then_commands)
+        else_commands = tuple(semantic_node(command) for command in node.else_commands)
+        self.condition = condition
+        self.then_commands = then_commands
+        self.else_commands = else_commands
+        super().__init__((condition, *then_commands, *else_commands), node.lineno)
+
+
 class NodeSemService(NodeSemComposite):
     def __init__(self, node: NodeSynService):
         self.function_identifier = LeafSemIdentifier(node.function_identifier)
@@ -125,6 +136,7 @@ _SEMANTIC.update(
         NodeSynParallel: NodeSemParallel,
         NodeSynPrint: NodeSemPrint,
         NodeSynRepeat: NodeSemRepeat,
+        NodeSynIf: NodeSemIf,
         NodeSynService: NodeSemService,
         NodeSynBinary: NodeSemBinary,
         NodeSynUnary: NodeSemUnary,

@@ -12,10 +12,13 @@ reserved = {
     "VAR": "VAR",
     "VERDADEIRO": "TRUE",
     "FALSO": "FALSE",
-    "PARALELO": "PARALLEL",
-    "REPITA": "REPEAT",
     "SERVICO": "SERVICE",
+    "SE": "IF",
+    "ENTAO": "THEN",
+    "SENAO": "ELSE",
+    "REPITA": "REPEAT",
     "VEZES": "TIMES",
+    "PARALELO": "PARALLEL",
 }
 
 # List of token names
