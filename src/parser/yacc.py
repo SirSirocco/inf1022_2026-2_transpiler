@@ -37,14 +37,34 @@ def p_command_assign(p):
     p[0] = NodeSynAssign(name, p[4], p.lineno(1))
 
 
+def p_service(p):
+    "comando : SERVICE ID LPAREN RPAREN"
+    p[0] = NodeSynService(LeafSynIdentifier(p[2], p.lineno(2)), (), None, p.lineno(1))
+
+
+def p_service_return(p):
+    "comando : SERVICE ID LPAREN RPAREN RETURN ID"
+    name = LeafSynIdentifier(p[2], p.lineno(2))
+    target = LeafSynIdentifier(p[6], p.lineno(6))
+    p[0] = NodeSynService(name, (), target, p.lineno(1))
+
+
+def p_service_arguments(p):
+    "comando : SERVICE ID LPAREN argumentos RPAREN"
+    name = LeafSynIdentifier(p[2], p.lineno(2))
+    p[0] = NodeSynService(name, p[4], None, p.lineno(1))
+
+
+def p_service_arguments_return(p):
+    "comando : SERVICE ID LPAREN argumentos RPAREN RETURN ID"
+    name = LeafSynIdentifier(p[2], p.lineno(2))
+    target = LeafSynIdentifier(p[7], p.lineno(7))
+    p[0] = NodeSynService(name, p[4], target, p.lineno(1))
+
+
 def p_command_print(p):
     "comando : PRINT expr"
     p[0] = NodeSynPrint(p[2], p.lineno(1))
-
-
-def p_command_repeat(p):
-    "comando : REPEAT expr TIMES comandos END"
-    p[0] = NodeSynRepeat(p[2], p[4], p.lineno(1))
 
 
 # Nesting blocks inside a conditional is not required. END delimits it.
@@ -62,6 +82,31 @@ def p_alternative_end(p):
 def p_alternative_else(p):
     "alternativa : ELSE comandos END"
     p[0] = p[2]
+
+
+def p_command_repeat(p):
+    "comando : REPEAT expr TIMES comandos END"
+    p[0] = NodeSynRepeat(p[2], p[4], p.lineno(1))
+
+
+def p_command_parallel(p):
+    "comando : PARALLEL chamadas END"
+    p[0] = NodeSynParallel(p[2], p.lineno(1))
+
+
+def p_arguments_many(p):
+    "argumentos : argumento COMMA argumentos"
+    p[0] = (p[1],) + p[3]
+
+
+def p_arguments_one(p):
+    "argumentos : argumento"
+    p[0] = (p[1],)
+
+
+def p_argument_expression(p):
+    "argumento : expr"
+    p[0] = p[1]
 
 
 def p_expression_identifier(p):
@@ -165,59 +210,14 @@ def p_arithmetic_unary_minus(p):
     p[0] = NodeSynUnary(p[1], p[2], p.lineno(1))
 
 
-def p_argument_expression(p):
-    "argumento : expr"
-    p[0] = p[1]
-
-
-def p_service(p):
-    "comando : SERVICE ID LPAREN RPAREN"
-    p[0] = NodeSynService(LeafSynIdentifier(p[2], p.lineno(2)), (), None, p.lineno(1))
-
-
-def p_service_return(p):
-    "comando : SERVICE ID LPAREN RPAREN RETURN ID"
-    name = LeafSynIdentifier(p[2], p.lineno(2))
-    target = LeafSynIdentifier(p[6], p.lineno(6))
-    p[0] = NodeSynService(name, (), target, p.lineno(1))
-
-
-def p_service_arguments(p):
-    "comando : SERVICE ID LPAREN argumentos RPAREN"
-    name = LeafSynIdentifier(p[2], p.lineno(2))
-    p[0] = NodeSynService(name, p[4], None, p.lineno(1))
-
-
-def p_service_arguments_return(p):
-    "comando : SERVICE ID LPAREN argumentos RPAREN RETURN ID"
-    name = LeafSynIdentifier(p[2], p.lineno(2))
-    target = LeafSynIdentifier(p[7], p.lineno(7))
-    p[0] = NodeSynService(name, p[4], target, p.lineno(1))
-
-
-def p_arguments_many(p):
-    "argumentos : argumento COMMA argumentos"
-    p[0] = (p[1],) + p[3]
-
-
-def p_arguments_one(p):
-    "argumentos : argumento"
-    p[0] = (p[1],)
-
-
-def p_command_parallel(p):
-    "comando : PARALLEL chamadas END"
-    p[0] = NodeSynParallel(p[2], p.lineno(1))
+def p_parallel_calls_two(p):
+    "chamadas : chamada chamada"
+    p[0] = (p[1], p[2])
 
 
 def p_parallel_calls_many(p):
     "chamadas : chamada chamadas"
     p[0] = (p[1],) + p[2]
-
-
-def p_parallel_calls_two(p):
-    "chamadas : chamada chamada"
-    p[0] = (p[1], p[2])
 
 
 def p_parallel_call_return(p):
