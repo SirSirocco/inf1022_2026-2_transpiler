@@ -1,0 +1,1 @@
+Erro semântico: o bloco PARALELO atribui a saída "a" nas linhas 3, 5 e 6. As saídas de um mesmo bloco precisam ser distintas.

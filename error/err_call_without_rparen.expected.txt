@@ -1,0 +1,1 @@
+Erro sintático na linha 3: a chamada buscar_usuario(1 não fecha o parêntese antes de "->".

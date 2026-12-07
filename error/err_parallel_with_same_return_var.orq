@@ -1,0 +1,10 @@
+INICIO
+PARALELO
+    SERVICO consultar_sistema_a(10) -> a
+    SERVICO consultar_sistema_a(10) -> b
+    SERVICO consultar_sistema_b(10) -> a
+    SERVICO consultar_sistema_b(10) -> a
+FIM
+SERVICO combinar_resultados(a, a) -> resultado
+IMPRIMIR resultado
+FIM

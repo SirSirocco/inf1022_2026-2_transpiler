@@ -1,12 +1,12 @@
 import pytest
-from src.lexer import lexer
+from src.lexer import LexicalError, lexer
 from src.lexer.logger import LoggerLexer
 
 logger = LoggerLexer()
 
 
-def err_char(character: str, line: int, column: int) -> str:
-    return f"{logger.err_illegal_character(character, line, column)}\n"
+def err_token(character: str, line: int, column: int) -> str:
+    return f"{logger.err_unable_to_parse_token(character, line, column)}\n"
 
 
 def err_str(line: int, column: int) -> str:
@@ -17,6 +17,16 @@ def tokens(source: str) -> list[tuple[str, object]]:
     lexer.lineno = 1
     lexer.input(source)
     return [(token.type, token.value) for token in lexer]
+
+
+def tokens_until_error(source: str) -> list[tuple[str, object]]:
+    lexer.lineno = 1
+    lexer.input(source)
+    produced = []
+    with pytest.raises(LexicalError):
+        for token in lexer:
+            produced.append((token.type, token.value))
+    return produced
 
 
 def token_lines(source: str) -> list[tuple[str, object, int]]:
@@ -40,10 +50,10 @@ def test_COMMENT_is_ignored_until_end_of_line():
     assert tokens("1 # rest\n2") == [("NUM", 1), ("NUM", 2)]
 
 
-def test_ERROR_reports_an_illegal_character_and_skips_it(capsys):
-    expected = err_char(".", 1, 3)
+def test_ERROR_raises_on_an_illegal_character(capsys):
+    expected = err_token(".", 1, 3)
     capsys.readouterr()
-    assert tokens("1 . 2") == [("NUM", 1), ("NUM", 2)]
+    assert tokens_until_error("1 . 2") == [("NUM", 1)]
     assert capsys.readouterr().err == expected
 
 
@@ -89,14 +99,46 @@ def test_NUMBERS_integer_token_value_is_an_int(source):
         ("42", [("NUM", 42)], ""),
         ("4  \n\n 2", [("NUM", 4), ("NUM", 2)], ""),
         ("4.2", [("NUM", 4.2)], ""),
-        ("4. 2", [("NUM", 4), ("NUM", 2)], err_char(".", 1, 2)),
-        ("4 .2", [("NUM", 4), ("NUM", 2)], err_char(".", 1, 3)),
-        ("1\n.", [("NUM", 1)], err_char(".", 2, 1)),
     ],
 )
 def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
     assert tokens(source) == expected
     assert capsys.readouterr().err == error  # captures stderr
+
+
+@pytest.mark.parametrize(
+    ("source", "produced", "error"),
+    [
+        ("4. 2", [("NUM", 4)], err_token(".", 1, 2)),
+        ("4 .2", [("NUM", 4)], err_token(".", 1, 3)),
+        ("1\n.", [("NUM", 1)], err_token(".", 2, 1)),
+    ],
+)
+def test_NUMBERS_reject_a_lone_dot(source, produced, error, capsys):
+    assert tokens_until_error(source) == produced
+    assert capsys.readouterr().err == error
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "imprimir",
+        "Inicio",
+        "fim",
+        "var",
+        "Verdadeiro",
+        "falso",
+        "Servico",
+        "se",
+        "Entao",
+        "senao",
+        "repita",
+        "vezes",
+        "paralelo",
+    ],
+)
+def test_RESERVED_WORDS_are_case_sensitive(word):
+    assert tokens(word) == [("ID", word)]
 
 
 @pytest.mark.parametrize(
@@ -108,6 +150,13 @@ def test_NUMBERS_match_an_integer_or_a_decimal(source, expected, error, capsys):
         ("VAR", "VAR"),
         ("VERDADEIRO", "TRUE"),
         ("FALSO", "FALSE"),
+        ("SERVICO", "SERVICE"),
+        ("SE", "IF"),
+        ("ENTAO", "THEN"),
+        ("SENAO", "ELSE"),
+        ("REPITA", "REPEAT"),
+        ("VEZES", "TIMES"),
+        ("PARALELO", "PARALLEL"),
     ],
 )
 def test_RESERVED_WORDS_token_value_equals_word(word, token_type):
@@ -118,16 +167,26 @@ def test_RESERVED_WORDS_token_value_equals_word(word, token_type):
     ("source", "expected", "error"),
     [
         ('"oi"', [("STR", "oi")], ""),
-        ("'oi'", [("ID", "oi")], err_char("'", 1, 1) + err_char("'", 1, 4)),
-        ('"oi', [("ID", "oi")], err_str(1, 1)),
-        ('oi"', [("ID", "oi")], err_str(1, 3)),
-        ("\"oi'", [("ID", "oi")], err_str(1, 1) + err_char("'", 1, 4)),
-        ("'oi\"", [("ID", "oi")], err_char("'", 1, 1) + err_str(1, 4)),
-        ('1\n"', [("NUM", 1)], err_str(2, 1)),
     ],
 )
 def test_STRINGS_must_be_between_double_quotes(source, expected, error, capsys):
     assert tokens(source) == expected
+    assert capsys.readouterr().err == error
+
+
+@pytest.mark.parametrize(
+    ("source", "produced", "error"),
+    [
+        ("'oi'", [], err_token("'", 1, 1)),
+        ('"oi', [], err_str(1, 1)),
+        ('oi"', [("ID", "oi")], err_str(1, 3)),
+        ("\"oi'", [], err_str(1, 1)),
+        ("'oi\"", [], err_token("'", 1, 1)),
+        ('1\n"', [("NUM", 1)], err_str(2, 1)),
+    ],
+)
+def test_STRINGS_reject_a_bad_quote(source, produced, error, capsys):
+    assert tokens_until_error(source) == produced
     assert capsys.readouterr().err == error
 
 
@@ -147,6 +206,7 @@ def test_STRINGS_value_drops_the_quotes(source, value):
     ("source", "expected"),
     [
         ("=", [("ASSIGN", "=")]),
+        ("->", [("RETURN", "->")]),
         ("(", [("LPAREN", "(")]),
         (")", [("RPAREN", ")")]),
         ("==", [("EQUAL", "==")]),
@@ -159,6 +219,7 @@ def test_STRINGS_value_drops_the_quotes(source, value):
         ("-", [("MINUS", "-")]),
         ("*", [("MULTIPLY", "*")]),
         ("/", [("DIVIDE", "/")]),
+        (",", [("COMMA", ",")]),
     ],
 )
 def test_SYMBOLS_identify_their_pattern(source, expected):

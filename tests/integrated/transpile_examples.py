@@ -1,24 +1,11 @@
-import subprocess
 import sys
-from pathlib import Path
 from constants import *
-
-
-def transpile_example(source: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(TRANSPILE), str(source), "-o", str(GENERATED)],
-        cwd=ROOT,
-    )
+from utils import transpile_directory
 
 
 def transpile_examples() -> int:
-    GENERATED.mkdir(exist_ok=True)
-    failed = []
-
-    for source in SOURCES:
-        completed = transpile_example(source)
-        if completed.returncode != SUCCESS:
-            failed.append(source.name)
+    failed = transpile_directory(SOURCES, KIT_GENERATED)
+    failed += transpile_directory(SCRIPT_SOURCES, SCRIPTS_GENERATED)
 
     if failed:
         message = FAILED.format(names=", ".join(failed))
