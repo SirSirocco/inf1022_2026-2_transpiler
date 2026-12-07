@@ -14,9 +14,6 @@ precedence = (
     ("right", "UMINUS"),
 )
 
-# Dictionary to store variables values
-variables = {}
-
 
 # Basic grammar
 def p_program(p):
@@ -48,6 +45,23 @@ def p_command_print(p):
 def p_command_repeat(p):
     "comando : REPEAT expr TIMES comandos END"
     p[0] = NodeSynRepeat(p[2], p[4], p.lineno(1))
+
+
+# Nesting blocks inside a conditional is not required. END delimits it.
+# alternativa closes the nearest open conditional, so ELSE binds to it.
+def p_command_if(p):
+    "comando : IF expr THEN comandos alternativa"
+    p[0] = NodeSynIf(p[2], p[4], p[5], p.lineno(1))
+
+
+def p_alternative_end(p):
+    "alternativa : END"
+    p[0] = ()
+
+
+def p_alternative_else(p):
+    "alternativa : ELSE comandos END"
+    p[0] = p[2]
 
 
 def p_expression_identifier(p):
@@ -229,25 +243,6 @@ def p_error(p):
     state = parser.state
     expected = list(parser.action[state].keys())
     logger_yacc.err_syntax(p.lineno, p.value, p.type, expected)
-
-
-# Utilitarians
-def unpack_list(old_lst, new_lst):
-    """
-    Args:
-        * old_lst: a list of nested lists
-        * new_lst: empty list
-    Description:
-        Takes a list of nested lists and fills
-        an empty list with all of its items.
-    Ex:
-        [a,[b,c]] --> [a, b, c]
-    """
-    for item in old_lst:
-        if isinstance(item, list):
-            unpack_list(item, new_lst)
-        else:
-            new_lst.append(item)
 
 
 parser = yacc.yacc()
