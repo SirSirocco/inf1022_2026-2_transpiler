@@ -312,7 +312,7 @@ def test_PROGRAM_root_records_a_parallel_command(commands, parallel):
         ("", r"\[Erro sintático\] Fim de arquivo inesperado na linha 1\.\n"),
         (
             "INICIO FIM",
-            r"\[Erro sintático\] Erro de sintaxe na linha 1\. Token inesperado 'FIM' do tipo 'END'\.",
+            r"\[Erro sintático\] Erro de sintaxe na linha 1\. Token inesperado \"FIM\" do tipo \"FIM\"\.",
         ),
     ],
 )
