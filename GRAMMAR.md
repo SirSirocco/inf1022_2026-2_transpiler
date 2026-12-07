@@ -1,64 +1,47 @@
 # Gramática OrqLang
 
-Este arquivo registra a gramática implementada pelo analisador sintático.
+Este arquivo registra a gramática implementada pelo analisador sintático. A gramática está descrita em Extended Backus-Naur Form (EBNF).
 
 ## Gramática
 
 ```
-programa ::= INICIO comandos FIM
-
-comandos ::= comando comandos
-           | comando
-
-comando ::= VAR ID = expr
-          | IMPRIMIR expr
-          | SERVICO ID ( )
-          | SERVICO ID ( ) -> ID
-          | SERVICO ID ( argumentos )
-          | SERVICO ID ( argumentos ) -> ID
-          | PARALELO chamadas FIM
-          | REPITA expr VEZES comandos FIM
-
-chamadas ::= chamada chamadas
-           | chamada chamada
-
-chamada ::= SERVICO ID ( ) -> ID
-          | SERVICO ID ( argumentos ) -> ID
-
-argumentos ::= argumento , argumentos
-             | argumento
-
-argumento ::= expr
-
-expr ::= ID
-       | NUM
-       | STR
-       | VERDADEIRO
-       | FALSO
-       | expr == expr
-       | expr != expr
-       | expr < expr
-       | expr <= expr
-       | expr > expr
-       | expr >= expr
-       | aritmetica
-
+programa   ::= INICIO comandos FIM
+comandos   ::= comando { comando }
+comando    ::= VAR ID = expr
+             | SERVICO ID ( [ argumentos ] ) [ -> ID ]
+             | IMPRIMIR expr
+             | SE expr ENTAO comandos [ SENAO comandos ] FIM
+             | REPITA expr VEZES comandos FIM
+             | PARALELO chamadas FIM
+argumentos ::= expr { , expr }
+expr       ::= ID | NUM | STR | VERDADEIRO | FALSO
+             | expr == expr
+             | expr != expr
+             | expr < expr
+             | expr <= expr
+             | expr > expr
+             | expr >= expr
+             | aritmetica
 aritmetica ::= NUM
-              | ID
-              | ( aritmetica )
-              | aritmetica + aritmetica
-              | aritmetica - aritmetica
-              | aritmetica * aritmetica
-              | aritmetica / aritmetica
-              | - aritmetica
+             | ID
+             | ( aritmetica )
+             | aritmetica + aritmetica
+             | aritmetica - aritmetica
+             | aritmetica * aritmetica
+             | aritmetica / aritmetica
+             | - aritmetica
+chamadas   ::= chamada chamada { chamada }
+chamada    ::= SERVICO ID ( [ argumentos ] ) -> ID
 ```
+
+Não é necessário aninhar blocos em condicionais. Um condicional é delimitado por `FIM`.
 
 ## Terminais
 
 | Lexema | Descrição |
 | --- | --- |
-| NUM | Número não negativo: inteiro `\d+` ou decimal `\d+\.\d+` |
 | ID | Nome: letra ou `_`, seguido de letras, dígitos ou `_`. As palavras reservadas abaixo não são identificadores |
+| NUM | Número não negativo: inteiro `\d+` ou decimal `\d+\.\d+` |
 | STR | Cadeia entre aspas duplas. As aspas não fazem parte do valor |
 | `=` | Atribuição |
 | `+` | Adição |
@@ -78,13 +61,16 @@ aritmetica ::= NUM
 | INICIO | Início do programa |
 | FIM | Fim do programa |
 | VAR | Declaração de variável |
+| SERVICO | Chamada de serviço |
 | IMPRIMIR | Impressão de um valor |
 | VERDADEIRO | Booleano verdadeiro |
 | FALSO | Booleano falso |
-| SERVICO | Chamada de serviço |
-| PARALELO | Início de um bloco de serviços executados em paralelo. O bloco termina em FIM e contém pelo menos duas chamadas com destino |
-| REPITA | Início de um bloco repetido `expr` vezes. `expr` deve produzir um inteiro não negativo. A contagem é avaliada uma única vez na entrada do bloco e não tem validação estática de tipo |
+| SE | Início de um bloco condicional |
+| ENTAO | Separa a condição dos comandos executados quando ela é verdadeira |
+| SENAO | Início dos comandos executados quando a condição é falsa |
+| REPITA | Início de um bloco repetido `expr` vezes |
 | VEZES | Separa a contagem dos comandos de um bloco `REPITA` |
+| PARALELO | Início de um bloco de serviços executados em paralelo. O bloco termina em FIM e contém pelo menos duas chamadas com destino |
 
 Comentários iniciados por `#` seguem até o fim da linha e são ignorados. Espaços e tabulações são ignorados. Uma sequência de quebras de linha atualiza a contagem de linhas e não é devolvida como terminal.
 
@@ -104,6 +90,12 @@ Os parênteses, `( aritmetica )`, agrupam um valor aritmético de forma explíci
 
 ## Restrições semânticas
 
-Em um bloco `PARALELO`, as variáveis de retorno das chamadas devem ser todas distintas.
+É permitida a reatribuição de uma mesma variável por meio de `VAR`.
 
-Em `REPITA expr VEZES`, `expr` deve produzir um inteiro não negativo.
+Em `SE expr ENTAO`, `expr` segue a regra de verdade do Python e não tem validação estática de tipo.
+
+O `SENAO` pertence ao `SE` aberto mais próximo.
+
+Em `REPITA expr VEZES`, `expr` deve produzir um inteiro não negativo. A contagem é avaliada uma única vez na entrada do bloco e não tem validação estática de tipo.
+
+Em um bloco `PARALELO`, as variáveis de retorno das chamadas devem ser todas distintas.
